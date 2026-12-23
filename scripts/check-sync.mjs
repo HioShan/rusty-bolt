@@ -1,6 +1,6 @@
 // Проверка обмена на двух устройствах в памяти. Запуск на Node 24: node scripts/check-sync.mjs
 import assert from "node:assert/strict";
-import { channel, newSecret, randomBytes } from "../src/lib/sync.ts";
+import { addressProof, findComputer, channel, newSecret, randomBytes } from "../src/lib/sync.ts";
 import { activeHat, HATS, greeting, holiday } from "../src/lib/mascot/calendar.ts";
 
 const secret = newSecret();
@@ -16,6 +16,16 @@ await assert.rejects(pc.decode(packet));
 await assert.rejects(phone.decode(packet.slice(0, -8)));
 await assert.rejects((await channel(secret, false, b, [...randomBytes()])).decode(packet));
 await assert.rejects((await channel(newSecret(), false, b, a)).decode(packet));
+
+const ip = "192.168.10.17";
+const other = "192.168.10.18";
+const proof = await addressProof(secret, ip);
+assert.equal(proof.length, 28);
+assert.notDeepEqual(await addressProof(secret, ip), proof);
+assert.equal(await findComputer(secret, [[other, proof], [ip, proof.slice(1)]]), null);
+assert.equal(await findComputer(newSecret(), [[ip, proof]]), null);
+assert.equal(await findComputer(secret, [[other, await addressProof(newSecret(), other)], [ip, proof]]), ip);
+console.log("Поиск своего компьютера среди нескольких пар проверен.");
 
 // Начало и конец праздника по местному времени, включая переход через Новый год.
 for (const [month, day, length, hat] of [

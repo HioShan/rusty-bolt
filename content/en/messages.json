@@ -1,4 +1,6 @@
 {
+  "Ищу компьютер в домашней сети…": "Looking for your computer on the local network…",
+  "Повтори обмен, прогресс изменился.": "Progress changed during sync. Try syncing again.",
   "Не удалось запомнить привязку. Она действует до закрытия приложения.": "Couldn’t save the pairing. It will last until you close the app.",
   "В этом окне недоступно шифрование. Используй ручной перенос.": "Encryption is unavailable here. Use manual transfer.",
   "Проверь адрес и код подключения.": "Check the address and pairing code.",

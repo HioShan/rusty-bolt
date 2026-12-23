@@ -2,7 +2,7 @@
 
 [package]
 name = "rusty-bolt"
-version = "1.0.1"
+version = "1.1.0"
 description = "Rusty Bolt — ежедневные короткие уроки Rust. Неофициальный проект."
 authors = ["HioShan"]
 license = "GPL-3.0-or-later"

@@ -204,8 +204,22 @@ export async function resetProgress(): Promise<void> {
 }
 
 /** Код прогресса: текст, который можно перенести на другое устройство. */
-export function exportProgress(): Promise<string> {
-  return invoke<string>("progress_export");
+export function exportProgress(drafts = false): Promise<string> {
+  return invoke<string>("progress_export", { drafts });
+}
+
+export interface BackupInfo {
+  lessons: number;
+  days: number;
+  drafts: number;
+  skipped: number;
+}
+
+export async function restoreBackup(text: string, drafts: boolean) {
+  const [view, info] = await invoke<[ProgressView, BackupInfo]>("progress_restore", { text, drafts, today: today() });
+  progress.view = view;
+  if (view.problem) throw new Error(view.problem);
+  return info;
 }
 
 /** Прибавляет прогресс из кода, собранного на другом устройстве. */

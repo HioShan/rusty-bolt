@@ -10,6 +10,7 @@
 //! проверить тестом без окна приложения.
 
 pub mod compare;
+mod drafts;
 mod lan;
 mod lab;
 pub mod lesson;
@@ -36,6 +37,7 @@ pub struct Session {
     /// Каким числом перемешан каждый открытый урок: имя урока → число.
     /// Нужно, чтобы сохранить место в уроке и потом открыть его точно таким же.
     seeds: HashMap<String, u64>,
+    outgoing: Option<drafts::Packet>,
 }
 
 /// Урок вместе с местом, на котором его бросили в прошлый раз.
@@ -79,7 +81,7 @@ impl Session {
         store.progress.places.retain(|id, place| {
             library::find(id).is_ok_and(|lesson| lesson.stamp() == place.stamp && lesson.screens.len() == place.screens)
         });
-        Session { store, seeds: HashMap::new() }
+        Session { store, seeds: HashMap::new(), outgoing: None }
     }
 
     /// Прогресс для интерфейса. `today` — сегодняшний день по часам устройства.
@@ -180,9 +182,13 @@ impl Session {
 
     /// Прибавляет прогресс с другого устройства.
     pub fn import(&mut self, text: &str, today: &str) -> Result<ProgressView, String> {
+        self.add_progress(Progress::import(text)?, today)
+    }
+
+    fn add_progress(&mut self, theirs: Progress, today: &str) -> Result<ProgressView, String> {
         let today_day = Day::parse(today)?;
-        let theirs = Progress::import(text)?;
         self.store.progress.merge(&theirs);
+        self.store.progress.places.extend(theirs.places);
         self.award_without_lesson(today_day)?;
         self.store.save();
         self.progress(today)
@@ -348,8 +354,53 @@ fn progress_reset(shared: Shared<'_>, today: String) -> Result<ProgressView, Str
 
 /// Код прогресса для переноса на другое устройство.
 #[tauri::command]
-fn progress_export(shared: Shared<'_>) -> Result<String, String> {
-    locked(&shared)?.export()
+fn progress_export(shared: Shared<'_>, drafts: Option<bool>) -> Result<String, String> {
+    locked(&shared)?.store.progress.backup(drafts.unwrap_or(false))
+}
+
+#[derive(Serialize)]
+struct BackupInfo {
+    lessons: usize,
+    days: usize,
+    drafts: usize,
+    skipped: usize,
+}
+
+/// Для просмотра и восстановления применяем одно правило. Повторно проверяем
+/// перед записью, потому что после просмотра мог прийти обмен с телефоном.
+fn inspect_backup(ours: &Progress, text: &str) -> Result<(Progress, BackupInfo), String> {
+    let mut backup = Progress::read_backup(text)?;
+    let total = backup.places.len();
+    backup.places.retain(|id, place| {
+        !ours.places.contains_key(id) && !ours.lessons.contains_key(id) && drafts::compatible(id, place)
+    });
+    let info = BackupInfo {
+        lessons: backup.lessons.len(),
+        days: backup.days.len(),
+        drafts: backup.places.len(),
+        skipped: total - backup.places.len(),
+    };
+    Ok((backup, info))
+}
+
+#[tauri::command]
+fn progress_preview(shared: Shared<'_>, text: String) -> Result<BackupInfo, String> {
+    Ok(inspect_backup(&locked(&shared)?.store.progress, &text)?.1)
+}
+
+#[tauri::command]
+fn progress_restore(shared: Shared<'_>, text: String, today: String, drafts: bool)
+    -> Result<(ProgressView, BackupInfo), String>
+{
+    let mut session = locked(&shared)?;
+    let (mut backup, mut info) = inspect_backup(&session.store.progress, &text)?;
+    if !drafts {
+        backup.places.clear();
+        info.skipped += info.drafts;
+        info.drafts = 0;
+    }
+    let view = session.add_progress(backup, &today)?;
+    Ok((view, info))
 }
 
 // На ПК имя и папку выбирает приложение. Существующий файл не заменяем.
@@ -375,15 +426,15 @@ fn save_transfer(folder: &std::path::Path, code: &str) -> std::io::Result<std::p
 }
 
 #[tauri::command]
-fn progress_file(app: tauri::AppHandle, shared: Shared<'_>) -> Result<String, String> {
+fn progress_file(app: tauri::AppHandle, shared: Shared<'_>, drafts: Option<bool>) -> Result<String, String> {
     #[cfg(target_os = "android")]
     {
-        let _ = (app, shared);
+        let _ = (app, shared, drafts);
         Err("Android".into())
     }
     #[cfg(not(target_os = "android"))]
     {
-        let code = locked(&shared)?.export()?;
+        let code = locked(&shared)?.store.progress.backup(drafts.unwrap_or(false))?;
         let folder = app.path().download_dir().map_err(|error| error.to_string())?;
         let path = save_transfer(&folder, &code).map_err(|error| error.to_string())?;
         Ok(path.to_string_lossy().into_owned())
@@ -408,25 +459,34 @@ fn seed_from_clock() -> u64 {
 /// Для локального обмена сохраняем черновики и точные 64-битные числа.
 /// Интерфейс шифрует строку целиком, не преобразуя числа в JavaScript.
 #[tauri::command]
-fn sync_snapshot(shared: Shared<'_>) -> Result<String, String> {
-    serde_json::to_string(&locked(&shared)?.store.progress).map_err(|error| error.to_string())
+fn sync_snapshot(shared: Shared<'_>, choices: drafts::Choices) -> Result<String, String> {
+    let mut session = locked(&shared)?;
+    let packet = drafts::Packet { progress: session.store.progress.clone(), choices: Some(choices) };
+    let text = serde_json::to_string(&packet).map_err(|error| error.to_string())?;
+    session.outgoing = Some(packet);
+    Ok(text)
 }
 
 #[tauri::command]
 fn sync_forget(shared: Shared<'_>) -> Result<(), String> {
     let mut session = locked(&shared)?;
+    session.outgoing = None;
     session.store.progress.shared_places.clear();
     session.store.save();
     Ok(())
 }
 
 #[tauri::command]
-fn sync_apply(shared: Shared<'_>, text: String, today: String) -> Result<(ProgressView, Vec<String>), String> {
+fn sync_apply(shared: Shared<'_>, text: String, today: String) -> Result<(ProgressView, Vec<drafts::Conflict>), String> {
     let peer = serde_json::from_str(&text).map_err(|_| "Неверный формат прогресса")?;
     let mut session = locked(&shared)?;
     let day = Day::parse(&today)?;
     let before = session.store.progress.clone();
-    let conflicts = merge_snapshot(&mut session.store.progress, &peer)?;
+    let sent = session.outgoing.take().ok_or("Повтори обмен, прогресс изменился.")?;
+    if before.places != sent.progress.places || before.shared_places != sent.progress.shared_places {
+        return Err("Повтори обмен, прогресс изменился.".into());
+    }
+    let conflicts = drafts::merge(&mut session.store.progress, &sent.choices.unwrap_or_default(), &peer)?;
     session.award_without_lesson(day)?;
     if before != session.store.progress {
         session.store.save();
@@ -434,55 +494,10 @@ fn sync_apply(shared: Shared<'_>, text: String, today: String) -> Result<(Progre
     Ok((session.progress(&today)?, conflicts))
 }
 
-fn fingerprint(place: &Place) -> Result<u64, String> {
-    use std::hash::{DefaultHasher, Hash, Hasher};
-    let mut hash = DefaultHasher::new();
-    serde_json::to_vec(place).map_err(|error| error.to_string())?.hash(&mut hash);
-    Ok(hash.finish())
-}
-
-/// Если оба устройства редактировали один урок, оставляем каждый черновик на своём устройстве.
-fn merge_snapshot(ours: &mut Progress, peer: &Progress) -> Result<Vec<String>, String> {
-    let mut conflicts = Vec::new();
-    for lesson in course()? {
-        let id = &lesson.id;
-        let local = ours.places.get(id);
-        let remote = peer.places.get(id);
-        if let Some(place) = remote {
-            let source = library::find(id)?;
-            if place.stamp != source.stamp() || place.screens != source.screens.len()
-                || place.index >= place.screens || place.state.as_array().map(Vec::len) != Some(place.screens) {
-                conflicts.push(lesson.title);
-                continue;
-            }
-        }
-        let a = local.map(fingerprint).transpose()?;
-        let b = remote.map(fingerprint).transpose()?;
-        // Если ответное подтверждение ещё не пришло, вторая сторона уже могла
-        // получить наш последний черновик и продолжить его.
-        let previous = ours.shared_places.get(id).copied();
-        let other = peer.shared_places.get(id).copied();
-        let base = if other.is_some() && other == a { other } else { previous.or(other) };
-        if a != b {
-            if a == base && (b.is_some() || peer.lessons.contains_key(id)) {
-                if let Some(draft) = remote {
-                    ours.places.insert(id.clone(), draft.clone());
-                } else {
-                    ours.places.remove(id);
-                }
-            } else {
-                if b != base { conflicts.push(lesson.title); }
-                continue;
-            }
-        }
-        if let Some(value) = b {
-            ours.shared_places.insert(id.clone(), value);
-        } else {
-            ours.shared_places.remove(id);
-        }
-    }
-    ours.merge(peer);
-    Ok(conflicts)
+#[cfg(test)]
+fn merge_snapshot(ours: &mut Progress, peer: &Progress) -> Result<Vec<drafts::Conflict>, String> {
+    let packet = drafts::Packet { progress: peer.clone(), choices: Some(BTreeMap::new()) };
+    drafts::merge(ours, &BTreeMap::new(), &packet)
 }
 
 /// Запускает приложение.
@@ -517,11 +532,14 @@ pub fn run() {
             progress_reset,
             progress_export,
             progress_file,
+            progress_preview,
+            progress_restore,
             progress_import,
             sync_snapshot,
             sync_apply,
             sync_forget,
             lan::lan_address,
+            lan::lan_discover,
             lan::lan_begin,
             lan::lan_finish,
         ])
@@ -677,6 +695,37 @@ mod tests {
     }
 
     #[test]
+    fn backup_restores_only_missing_compatible_drafts_and_never_pair_state() {
+        let mut phone = session();
+        let opened = phone.open_lesson(FIRST, false, u64::MAX).unwrap();
+        let mut answers = serde_json::json!(vec![serde_json::json!({}); opened.lesson.screens.len()]);
+        answers[4]["code"] = serde_json::json!("fn main() {}");
+        phone.save_place(FIRST, 4, answers).unwrap();
+        let data = &mut phone.store.progress;
+        data.shared_places.insert(FIRST.to_owned(), 987654321);
+        assert!(Progress::read_backup(&data.export().unwrap()).unwrap().places.is_empty());
+        let file = data.backup(true).unwrap();
+        assert!(Progress::import(&file).unwrap().places.is_empty());
+        let mut pc = session();
+        let (ready, info) = inspect_backup(&pc.store.progress, &file).unwrap();
+        assert_eq!((info.drafts, info.skipped), (1, 0));
+        assert!(ready.shared_places.is_empty());
+        assert_eq!(ready.places, data.places);
+        assert!(pc.store.progress.places.is_empty());
+        pc.add_progress(ready, "2026-12-24").unwrap();
+        pc.store.progress.places.get_mut(FIRST).unwrap().index = 5;
+        let (repeat, info) = inspect_backup(&pc.store.progress, &file).unwrap();
+        assert_eq!((info.drafts, info.skipped), (0, 1));
+        pc.add_progress(repeat, "2026-12-24").unwrap();
+        assert_eq!(pc.store.progress.places[FIRST].index, 5);
+        pc.finish_lesson(&report(FIRST, "2026-12-24")).unwrap();
+        assert_eq!(inspect_backup(&pc.store.progress, &file).unwrap().1.skipped, 1);
+        data.places.get_mut(FIRST).unwrap().stamp = 0;
+        assert_eq!(inspect_backup(&Progress::default(), &data.backup(true).unwrap()).unwrap().1.skipped, 1);
+        assert!(inspect_backup(&Progress::default(), &"x".repeat(2 * 1024 * 1024 + 1)).is_err());
+    }
+
+    #[test]
     fn drafts_travel_both_ways_and_conflicting_edits_stay_local() {
         let mut pc = session();
         let opened = pc.open_lesson(FIRST, false, u64::MAX).unwrap();
@@ -702,7 +751,7 @@ mod tests {
     fn finished_draft_does_not_return_from_another_device() {
         let mut pc = session();
         let opened = pc.open_lesson(FIRST, false, 77).unwrap();
-        let answers = serde_json::json!(vec![serde_json::Value::Null; opened.lesson.screens.len()]);
+        let answers = serde_json::json!(vec![serde_json::json!({}); opened.lesson.screens.len()]);
         pc.save_place(FIRST, 4, answers).unwrap();
         let mut phone = Progress::default();
         merge_snapshot(&mut phone, &pc.store.progress).unwrap();

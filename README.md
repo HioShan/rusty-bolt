@@ -37,6 +37,14 @@ Already know some Rust? Take the placement test or pick a topic on the map. Ever
 - **Learn offline.** Lessons and progress live on your device. The desktop lab runs code with your installed Rust compiler. On Android you can choose to open Rust Playground online.
 - **Switch devices or languages.** Pair by QR code on the same local network or transfer progress with a JSON file. Switching between English and Russian keeps your place.
 
+### Sync and backups in the 1.1.0 source build
+
+Leave the lesson on both devices and open **Settings → Sync**. If your computer’s address changes, your paired phone will try to find it on the local network. If Wi-Fi blocks discovery, use **Change computer address** to keep your pairing.
+
+Edited a lesson on both devices? Compare steps, solved exercises and code, then choose which draft to keep on both. Both devices need the update.
+
+**Include drafts in the file** adds your answers and code to a JSON backup. It’s off by default. Keep the unencrypted file private. You can preview it before merging. Existing drafts and completed lessons are preserved.
+
 ## Get Rusty Bolt
 
 [GitHub Releases](https://github.com/HioShan/rusty-bolt/releases) is where published builds appear. For the source version, see the build instructions below.
@@ -86,6 +94,14 @@ Rusty Bolt is an independent project. It is not affiliated with or endorsed by t
 - **Практика.** Предскажи вывод, найди ошибку, расставь строки по порядку или напиши программу. Задания недели подбираются по урокам за последние семь дней.
 - **Без интернета.** Курс и прогресс хранятся на устройстве. Лаборатория на компьютере запускает код через установленный компилятор Rust. На Android по желанию можно открыть Rust Playground в браузере.
 - **Два устройства и два языка.** Для синхронизации в одной локальной сети отсканируй QR-код. Прогресс также можно перенести файлом JSON. При смене языка место в уроке сохраняется.
+
+### Синхронизация и резервные копии в сборке 1.1.0 из исходников
+
+Выйди из урока на обоих устройствах и открой **Настройки → Синхронизация**. Если адрес компьютера изменился, привязанный телефон попробует найти его в домашней сети. Если Wi-Fi блокирует поиск, нажми **Изменить адрес ПК**. Привязка сохранится.
+
+Если один урок редактировали на двух устройствах, сравни шаги, решённые задания и код. Выбери черновик на одном устройстве и подтверди выбор для обоих. Для этого обнови оба приложения.
+
+Опция **Включить черновики в файл** добавляет ответы и код в резервную копию JSON. По умолчанию она выключена. В файле открытый текст, храни его в надёжном месте. Перед восстановлением можно проверить содержимое. Твои черновики и пройденные уроки сохранятся.
 
 ### Как установить
 

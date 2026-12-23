@@ -566,23 +566,41 @@ struct Parcel {
 impl Progress {
     /// Превращает прогресс в текст, который можно перенести на другое устройство.
     pub fn export(&self) -> Result<String, String> {
+        self.backup(false)
+    }
+
+    /// Черновики с кодом попадают только в явно выбранную полную копию.
+    pub fn backup(&self, drafts: bool) -> Result<String, String> {
         let mut progress = self.clone();
-        // Места в брошенных уроках на другом устройстве не нужны.
-        progress.places.clear();
+        if !drafts {
+            progress.places.clear();
+        }
         progress.shared_places.clear();
         let parcel = Parcel { app: EXPORT_MARK.to_string(), progress };
-        serde_json::to_string(&parcel).map_err(|error| format!("не получилось собрать код прогресса: {error}"))
+        let text = serde_json::to_string(&parcel).map_err(|error| format!("не получилось собрать код прогресса: {error}"))?;
+        if text.len() > 2 * 1024 * 1024 {
+            return Err("Для передачи доступно до 2 МБ.".into());
+        }
+        Ok(text)
     }
 
     /// Читает прогресс из текста, собранного функцией `export`.
     pub fn import(text: &str) -> Result<Progress, String> {
+        let mut progress = Self::read_backup(text)?;
+        progress.places.clear();
+        Ok(progress)
+    }
+
+    pub fn read_backup(text: &str) -> Result<Progress, String> {
+        if text.len() > 2 * 1024 * 1024 {
+            return Err("Для передачи доступно до 2 МБ.".into());
+        }
         let wrong = "Это не похоже на код прогресса Rusty Bolt. Скопируй код целиком и вставь ещё раз.";
         let parcel: Parcel = serde_json::from_str(text.trim()).map_err(|_| wrong.to_string())?;
         if parcel.app != EXPORT_MARK {
             return Err(wrong.to_string());
         }
         let mut progress = parcel.progress;
-        progress.places.clear();
         progress.shared_places.clear();
         Ok(progress)
     }

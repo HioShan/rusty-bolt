@@ -15,7 +15,7 @@
   import { usesFinger } from "$lib/keyboard/keyboard.svelte";
   import CodeEditor from "$lib/lesson/CodeEditor.svelte";
   import { clearNotes, issueUrl, kindName, notes, notesText, removeNote } from "$lib/notes.svelte";
-  import { earnedCount, exportProgress, importProgress, progress, resetProgress } from "$lib/progress.svelte";
+  import { type BackupInfo, earnedCount, exportProgress, importProgress, progress, resetProgress, restoreBackup } from "$lib/progress.svelte";
   import {
     type KeyboardLook,
     resetSettings,
@@ -129,7 +129,7 @@
   // который копируют на одном устройстве и вставляют на другом.
 
   // Что открыто: ничего, код этого устройства или поле для чужого кода.
-  let transfer = $state<"closed" | "give" | "take">("closed");
+  let transfer = $state<"closed" | "give" | "take" | "file">("closed");
   // Код прогресса этого устройства.
   let code = $state("");
   // Код, вставленный с другого устройства.
@@ -142,15 +142,28 @@
   let fileError = $state(false);
   let savedFile = $state(false);
 
-  function receiveFile(status: string, value: string) {
+  let withDrafts = $state(false);
+  let includeDrafts = $state(true);
+  let preview = $state<BackupInfo | null>(null);
+  let restored = $state<BackupInfo | null>(null);
+  let restoring = $state(false);
+
+  async function receiveFile(status: string, value: string) {
+    restored = null;
     fileError = status === "error";
     savedFile = status === "saved";
     filePath = savedFile ? value : "";
     transferNote = "";
     if (status === "read") {
       // Объединение только после явного нажатия «Добавить прогресс».
-      pasted = value;
-      transfer = "take";
+      try {
+        preview = await invoke<BackupInfo>("progress_preview", { text: value });
+        pasted = value;
+        includeDrafts = preview.drafts > 0;
+        transfer = "file";
+      } catch (error) {
+        transferNote = String(error);
+      }
     }
   }
 
@@ -165,8 +178,9 @@
 
   async function saveFile() {
     try {
-      if (window.RustyBoltSystem) window.RustyBoltSystem.progressFile(await exportProgress());
-      else receiveFile("saved", await invoke<string>("progress_file"));
+      if (window.RustyBoltSystem) window.RustyBoltSystem.progressFile(await exportProgress(withDrafts));
+      else await receiveFile("saved", await invoke<string>("progress_file", { drafts: withDrafts }));
+      withDrafts = false;
     } catch { receiveFile("error", ""); }
   }
 
@@ -181,6 +195,7 @@
 
   /** Показывает код прогресса этого устройства. */
   async function showCode() {
+    restored = null;
     transferNote = "";
     try {
       code = await exportProgress();
@@ -205,6 +220,7 @@
   async function takeCode() {
     transferNote = "";
     try {
+      restored = null;
       await importProgress(pasted);
       pasted = "";
       transfer = "closed";
@@ -214,7 +230,23 @@
     }
   }
 
+  async function takeFile() {
+    if (restoring || !preview || sync.sending) return;
+    restoring = true;
+    try {
+      const result = await restoreBackup(pasted, includeDrafts);
+      closeTransfer();
+      restored = result;
+      transferNote = "Прогресс добавлен.";
+    } catch (error) {
+      transferNote = String(error);
+    } finally {
+      restoring = false;
+    }
+  }
+
   function closeTransfer() {
+    preview = restored = null;
     fileError = savedFile = false;
     transfer = "closed";
     transferNote = "";
@@ -470,9 +502,13 @@
       <SyncPanel />
       <div class="row">
         <span class="name"
-          >{tr("Ручной перенос без черновиков", "Manual transfer without drafts")}<small
-            >{tr("Прогресс хранится в файле на этом устройстве. Перенести его можно кодом: скопировать здесь и вставить там. Прогресс складывается, пройденное не пропадает", "Your progress is saved on this device. Copy the code here and paste it on another device to merge progress. Completed lessons stay complete.")}</small
-          ></span
+          >{#if transfer === "file"}
+            {tr("Восстановление из файла", "Restore from file")}
+            <small>{tr("Проверь содержимое перед добавлением.", "Review the contents before merging.")}</small>
+          {:else}
+            {tr("Перенос кодом", "Transfer by code")}
+            <small>{tr("Скопируй код и вставь его на другом устройстве. Прогресс объединится. Черновики в код не входят.", "Copy the code and paste it on your other device to merge progress. The code leaves out drafts.")}</small>
+          {/if}</span
         >
         {#if transfer === "closed"}
           <span class="pair">
@@ -480,13 +516,19 @@
             <button type="button" class="act" onclick={() => ((transfer = "take"), (transferNote = ""))}>{tr("Вставить код", "Paste code")}</button>
           </span>
         {:else}
-          <button type="button" class="act" onclick={closeTransfer}>{tr("Закрыть", "Close")}</button>
+          <button type="button" class="act" disabled={restoring} onclick={closeTransfer}>{tr("Закрыть", "Close")}</button>
         {/if}
       </div>
       {#if transfer === "closed"}
         <div class="row">
-          <span class="name">{tr("Файл прогресса", "Progress file")}
-            <small>{tr("Сохрани JSON и открой его на другом устройстве. Черновики кода и ключ пары остаются здесь.", "Save the JSON file and open it on another device. Drafts and the pairing key stay here.")}</small>
+          <span class="name">{tr("Включить черновики в файл", "Include drafts in the file")}
+            <small>{tr("В файл попадут ответы и твой код. Ключ пары всегда остаётся на устройстве.", "This adds your answers and code. The pairing key always stays on your device.")}</small>
+          </span>
+          <Toggle label={tr("Включить черновики в файл", "Include drafts in the file")} on={withDrafts} onflip={() => withDrafts = !withDrafts} />
+        </div>
+        <div class="row">
+          <span class="name">{tr("Резервная копия", "Backup")}
+            <small>{tr("Файл JSON не зашифрован. Храни его в надёжном месте. Перед восстановлением можно проверить содержимое.", "The JSON file is unencrypted. Keep it somewhere safe. You can review it before restoring.")}</small>
           </span>
           <span class="pair">
             <button type="button" class="act" onclick={saveFile}>{tr("Сохранить файл", "Save file")}</button>
@@ -497,7 +539,23 @@
         {#if fileError}<p role="status">{tr("Не удалось открыть или сохранить файл. Проверь доступ и размер до 2 МБ.", "Couldn’t open or save the file. Check permissions and the 2 MB limit.")}</p>{/if}
         {#if savedFile}<p role="status" style="overflow-wrap:anywhere">{tr("Файл сохранён.", "File saved.")} {filePath}</p>{/if}
       {/if}
-      {#if transfer === "give"}
+      {#if transfer === "file" && preview}
+        <div class="transfer">
+          <strong>{tr("В резервной копии", "Backup contents")}</strong>
+          <span>{tr(`Пройдено уроков · ${preview.lessons}. Дней занятий · ${preview.days}.`, `Completed lessons · ${preview.lessons}. Study days · ${preview.days}.`)}</span>
+          {#if preview.drafts > 0}
+            <div class="row">
+              <span class="name">{tr("Восстановить черновики", "Restore drafts")} · {preview.drafts}</span>
+              <Toggle label={tr("Восстановить черновики", "Restore drafts")} on={includeDrafts} onflip={() => includeDrafts = !includeDrafts} disabled={restoring} />
+            </div>
+          {/if}
+          {#if preview.skipped}
+            <small>{tr(`Пропустим черновиков · ${preview.skipped}. Урок уже пройден, есть свой черновик или версия урока отличается.`, `Drafts to skip · ${preview.skipped}. The lesson is already complete, already has a draft, or differs from this version.`)}</small>
+          {/if}
+          <small>{tr("Пройденные уроки и местные черновики останутся на устройстве.", "Your completed lessons and local drafts will be kept.")}</small>
+          <button type="button" class="act strong" disabled={restoring || sync.sending} onclick={takeFile}>{tr("Добавить прогресс", "Merge progress")}</button>
+        </div>
+      {:else if transfer === "give"}
         <div class="transfer">
           <textarea class="code-box" readonly rows="4" aria-label={tr("Код прогресса этого устройства", "Progress code from this device")} onfocus={(event) => event.currentTarget.select()}
             >{code}</textarea
@@ -511,7 +569,13 @@
           <button type="button" class="act strong" disabled={pasted.trim() === ""} onclick={takeCode}>{tr("Добавить прогресс", "Merge progress")}</button>
         </div>
       {/if}
-      {#if transferNote}<p class="note" role="status">{statusText(transferNote)}</p>{/if}
+      {#if transferNote}
+        <p class="note" role="status">{statusText(transferNote)}
+          {#if restored && (restored.drafts || restored.skipped)}
+            {tr(`Восстановлено черновиков · ${restored.drafts}. Пропущено · ${restored.skipped}.`, `Drafts restored · ${restored.drafts}. Skipped · ${restored.skipped}.`)}
+          {/if}
+        </p>
+      {/if}
     </section>
     {/if}
     {#if active === "progress"}
