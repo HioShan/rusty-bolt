@@ -5,14 +5,15 @@
   // уровень ржавчины (rust) — насколько он запущен: 0 — блестит, 3 — совсем ржавый.
   //
   // Пример:  <Mascot mood="happy" rust={1} size={160} />
-  import { onMount, untrack } from "svelte";
+  import { untrack } from "svelte";
   import { Spring, Tween } from "svelte/motion";
   import { cubicIn, cubicOut } from "svelte/easing";
   import Hat from "./Hat.svelte";
-  import { holiday, type Hat as HatName } from "./calendar";
+  import { activeHat, festiveHat, type Hat as HatName } from "./calendar";
+  import { moodName } from "$lib/language";
   import { lessMotion, settings } from "$lib/settings.svelte";
   import { buildThread, clamp, facetPath, hexFacets, mix, nutMark, smooth } from "./geometry";
-  import { MOODS, MOOD_NAMES, type Mood, type Pose } from "./moods";
+  import { MOODS, type Mood, type Pose } from "./moods";
 
   interface Props {
     /** Настроение. */
@@ -29,17 +30,8 @@
 
   let { hat, everyday = "none", mood = "idle", rust = 0, size = 200, animated = true }: Props = $props();
 
-  let date = $state(new Date());
-  onMount(() => {
-    if (hat !== undefined) return;
-    const clock = setInterval(() => {
-      const now = new Date();
-      if (now.toDateString() !== date.toDateString()) date = now;
-    }, 60000);
-    return () => clearInterval(clock);
-  });
-  const eventHat = $derived(settings.festive ? holiday(date) : "none");
-  const outfit = $derived(hat ?? (eventHat === "none" ? everyday : eventHat));
+  // У явной примерки в гардеробе и на витрине приоритет над календарём.
+  const outfit = $derived(hat ?? activeHat(everyday, settings.festive, $festiveHat));
 
   // Палитра. Сталь холодная, серо-голубая; ржавчина и глаза — тёплые оранжевые.
   const C = {
@@ -111,11 +103,15 @@
 
   // Группа, которая подпрыгивает.
   let hopper: SVGGElement | undefined = $state();
+  let jump: Animation | undefined;
+  let headwear: Hat | undefined = $state();
 
   /** Прыжок со сжатием перед толчком и при приземлении. */
   function hop(height: number, duration = 560) {
     if (!hopper) return;
-    hopper.animate(
+    jump?.cancel();
+    headwear?.bounce(duration, height / 26);
+    jump = hopper.animate(
       [
         { transform: "translateY(0px) scale(1, 1)", easing: "cubic-bezier(.3,0,.6,1)" },
         { transform: "translateY(0px) scale(1.05, 0.93)", offset: 0.14, easing: "cubic-bezier(.2,.8,.4,1)" },
@@ -234,10 +230,13 @@
 
     return () => {
       mounted = false;
+      jump?.cancel();
+      headwear?.stop();
       clearTimeout(timer);
       cancelAnimationFrame(frame);
       frame = 0;
       spinSpeed = 0;
+      turn = 30;
     };
   });
 
@@ -269,7 +268,7 @@
   const eyeOpen = $derived(clamp(p.eyeOpen, 0, 1.3));
   const eyeShown = $derived(smooth(0.1, 0.3, eyeOpen));
   // Насколько веки сомкнуты морганием: 0 — нет, 1 — полностью.
-  const shut = $derived(1 - blink.current);
+  const shut = $derived(lively ? 1 - blink.current : 0);
   // Очень ржавый Rusty смотрит устало: веки чуть опущены.
   const droop = $derived(rust3 * 0.16);
 
@@ -347,7 +346,7 @@
   width={size}
   height={size * 1.25}
   role="img"
-  aria-label="Rusty: {MOOD_NAMES[mood].toLowerCase()}"
+  aria-label="Rusty: {moodName(mood).toLowerCase()}"
 >
   <defs>
     <clipPath id="{uid}-head"><path d={HEAD} /></clipPath>
@@ -594,25 +593,26 @@
             <ellipse cx={mouthX} cy="116.6" rx="5" ry="2.5" fill={C.rust300} />
           </g>
           <ellipse cx={mouthX} cy="111.5" rx="4.6" ry={5.8 * clamp(p.mouthO)} fill={C.ink} opacity={clamp(p.mouthO * 3)} />
-          {#if outfit !== "none"}<Hat hat={outfit} />{/if}
+          {#if outfit !== "none"}<Hat bind:this={headwear} hat={outfit} />{/if}
         </g>
 
         <!-- Блёстки вокруг начищенного Rusty -->
         <g fill={C.spark} opacity={sparkle}>
-          <g transform="translate(24 62)"><path class="spark" d={star(9)} /></g>
-          <g transform="translate(215 98)"><path class="spark s2" d={star(6)} /></g>
-          <g transform="translate(206 24)"><path class="spark s3" d={star(7.5)} /></g>
+          <g transform="translate(18 85)"><path class="spark" d={star(9)} /></g>
+          <g transform="translate(220 105)"><path class="spark s2" d={star(6)} /></g>
+          <g transform="translate(192 164)"><path class="spark s3" d={star(7.5)} /></g>
         </g>
 
         <!-- Точки-мысли -->
-        <g fill={C.web} opacity={pondering}>
+        <g fill={C.web} opacity={pondering} transform={outfit === "none" ? undefined : "translate(4 -34)"}>
           <circle class="dot" cx="204" cy="42" r="3" />
           <circle class="dot d2" cx="215" cy="28" r="4.2" />
           <circle class="dot d3" cx="229" cy="11" r="5.6" />
         </g>
 
         <!-- Буквы «z» над спящим -->
-        <g fill="none" stroke={C.web} stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity={asleep}>
+        <g fill="none" stroke={C.web} stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity={asleep}
+          transform={outfit === "none" ? undefined : "translate(2 -44)"}>
           <g transform="translate(198 40)"><path class="zed" d="M-4,-4 H4 L-4,4 H4" /></g>
           <g transform="translate(211 23)"><path class="zed z2" d="M-5.5,-5.5 H5.5 L-5.5,5.5 H5.5" /></g>
           <g transform="translate(226 4)"><path class="zed z3" d="M-7,-7 H7 L-7,7 H7" /></g>

@@ -1,3 +1,5 @@
+import { readable } from "svelte/store";
+
 export const HATS = {
   none: "Без шапки",
   winter: "Новый год",
@@ -20,6 +22,31 @@ export function holiday(date: Date): Hat {
   if (day === 901) return "graduate";
   if (day >= 1029 && day <= 1031) return "witch";
   return "none";
+}
+
+// У Rusty и открытого гардероба одни часы. В полночь учитываем местное время,
+// при пробуждении сразу замечаем смену даты или часового пояса.
+export const festiveHat = readable<Hat>("none", (set) => {
+  let timer: ReturnType<typeof setTimeout>;
+  function refresh() {
+    clearTimeout(timer);
+    const now = new Date();
+    set(holiday(now));
+    const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    timer = setTimeout(refresh, Math.min(60_000, midnight.getTime() - now.getTime()));
+  }
+  refresh();
+  document.addEventListener("visibilitychange", refresh);
+  window.addEventListener("pageshow", refresh);
+  return () => {
+    clearTimeout(timer);
+    document.removeEventListener("visibilitychange", refresh);
+    window.removeEventListener("pageshow", refresh);
+  };
+});
+
+export function activeHat(everyday: Hat, festive: boolean, event: Hat): Hat {
+  return festive && event !== "none" ? event : everyday;
 }
 
 // На главной реплика остаётся прежней до следующего открытия экрана.

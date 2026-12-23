@@ -13,6 +13,7 @@
   //     ...содержимое экрана...
   //   </Screen>
   import type { Snippet } from "svelte";
+  import { tr } from "$lib/language";
   import { nest, react, shell } from "./shell.svelte";
 
   interface Props {
@@ -31,7 +32,7 @@
 
 <header class="talk">
   {#if !shell.wide}
-    <button type="button" class="nest" use:nest aria-label="Rusty. Нажми, чтобы он обрадовался" onclick={() => react("happy")}></button>
+    <button type="button" class="nest" use:nest aria-label={tr("Rusty. Нажми, чтобы он обрадовался", "Tap to cheer Rusty up")} onclick={() => react("happy")}></button>
   {/if}
   <div class="bubble reveal" class:good>
     <!-- Слова лежат во вложенном блоке: он прокручивается, если текст длинный.
@@ -57,7 +58,9 @@
   .nest {
     flex: none;
     width: 4.5rem;
-    height: 5.625rem;
+    /* Та же общая высота, но сверху есть место для шапки при прыжке. */
+    margin-top: 0.5rem;
+    height: 5.125rem;
     padding: 0;
     border: none;
     background: none;

@@ -3,15 +3,16 @@
   // здесь видно Rusty во всех настроениях, со всеми уровнями ржавчины и анимациями,
   // а ниже — значки достижений. Открывается из настроек, раздел «О приложении».
   import { progress } from "$lib/progress.svelte";
-  import { awardText, tr, hatName } from "$lib/language";
+  import { awardText, tr, hatName, moodName } from "$lib/language";
   import { onMount } from "svelte";
   import Mascot from "$lib/mascot/Mascot.svelte";
   import { HATS, type Hat } from "$lib/mascot/calendar";
-  let hat = $state<Hat>("none");
-  import { MOOD_LIST, MOOD_NAMES, type Mood } from "$lib/mascot/moods";
+  import { MOOD_LIST, type Mood } from "$lib/mascot/moods";
   import Badge from "$lib/ui/Badge.svelte";
 
   // --- Большой Rusty, которым можно управлять вручную ---
+  const hats = Object.keys(HATS) as Hat[];
+  let hat = $state<Hat>("none");
   let mood: Mood = $state("idle");
   let rust = $state(0);
   let animated = $state(true);
@@ -25,11 +26,13 @@
   ]);
 
   const BADGES = $derived(progress.view.achievements.map(item => ({ id: item.id, title: awardText(item).title })));
-  const moods: Record<Mood, string> = {
-    idle: "Calm", happy: "Happy", sad: "Sad", surprised: "Surprised", thinking: "Thinking",
-    sleeping: "Asleep", proud: "Proud", curious: "Reading code", support: "Supportive",
-    wink: "Winking", yawn: "Yawning", adjust: "Adjusting the nut",
-  };
+  // На телефоне показываем одну группу кадров за раз. Новые шапки и
+  // настроения попадают в сравнение сразу после добавления в списки.
+  const poses = $derived(RUST_LEVELS.flatMap(({ level, name }) =>
+    MOOD_LIST.map(mood => ({ level, mood, label: moodName(mood) + " · " + name }))));
+  let poseIndex = $state(0);
+  const pose = $derived(poses[poseIndex]);
+  let compare = $state(false);
   const BADGE_SIZES = [20, 28, 40, 56, 80, 120];
 
   const SIZES = [28, 40, 64, 96, 140];
@@ -167,15 +170,15 @@
       <div class="chips">
         {#each MOOD_LIST as m (m)}
           <button type="button" class="chip" class:active={mood === m} onclick={() => (mood = m)}>
-            {tr(MOOD_NAMES[m], moods[m])}
+            {moodName(m)}
           </button>
         {/each}
       </div>
 
       <h2>{tr("Головной убор", "Hat")}</h2>
       <div class="chips">
-        {#each Object.keys(HATS) as id}
-          <button type="button" class="chip" class:active={hat === id} onclick={() => (hat = id as Hat)}>{hatName(id as Hat)}</button>
+        {#each hats as id}
+          <button type="button" class="chip" class:active={hat === id} onclick={() => (hat = id)}>{hatName(id)}</button>
         {/each}
       </div>
       <h2>{tr("Ржавчина", "Rust")} · {rust.toFixed(1)}</h2>
@@ -192,16 +195,41 @@
     </div>
   </section>
 
+  <section>
+    <button class="chip" type="button" aria-expanded={compare} onclick={() => compare = !compare}>
+      {tr("Сравнить шапки", "Compare hats")} · {hats.length * poses.length} {tr("кадров", "frames")}
+    </button>
+    {#if compare}
+      <div class="pose-controls">
+        <button class="chip" type="button" aria-label={tr("Назад", "Previous")} onclick={() => poseIndex = (poseIndex + poses.length - 1) % poses.length}>←</button>
+        <select bind:value={poseIndex} aria-label={tr("Настроение и ржавчина", "Mood and rust")}>
+          {#each poses as item, i}
+            <option value={i}>{i + 1}. {item.label}</option>
+          {/each}
+        </select>
+        <button class="chip" type="button" aria-label={tr("Вперёд", "Next")} onclick={() => poseIndex = (poseIndex + 1) % poses.length}>→</button>
+      </div>
+      <div class="grid hats">
+        {#each hats as id (id)}
+          <button type="button" class="card" aria-pressed={hat === id} onclick={() => hat = id}>
+            <Mascot hat={id} mood={pose.mood} rust={pose.level} animated={false} size={112} />
+            <span>{hatName(id)}</span>
+          </button>
+        {/each}
+      </div>
+    {/if}
+  </section>
+
   <!-- Все анимации -->
   <section>
     <h2>{tr("Анимации", "Animations")}</h2>
-    <p class="hint">{tr("Сценки повторяются сами. Нажмите на карточку, чтобы показать сценку с начала.", "Scenes repeat automatically. Select a card to restart a scene.")}</p>
+    <p class="hint">{hatName(hat)} · {tr("Выбери головной убор выше и нажми на карточку, чтобы повторить сценку.", "Pick a hat above and select a card to replay the scene.")}</p>
     <div class="grid demos">
       {#each DEMOS as demo, i (demo.title)}
         {@const step = demo.steps[stepIndex[i]]}
         <button type="button" class="card demo" onclick={() => replay(i)}>
           <span class="figure">
-            <Mascot bind:this={mascots[i]} mood={step.mood} rust={step.rust} size={150} />
+            <Mascot {hat} bind:this={mascots[i]} mood={step.mood} rust={step.rust} size={150} />
           </span>
           <span class="card-title">{demo.title}</span>
           <span class="card-text">{demo.text}</span>
@@ -216,8 +244,8 @@
     <div class="grid moods">
       {#each MOOD_LIST as m (m)}
         <div class="card">
-          <span class="figure"><Mascot mood={m} rust={1} size={132} /></span>
-          <span class="card-title">{tr(MOOD_NAMES[m], moods[m])}</span>
+          <span class="figure"><Mascot {hat} mood={m} rust={1} size={132} /></span>
+          <span class="card-title">{moodName(m)}</span>
         </div>
       {/each}
     </div>
@@ -230,7 +258,7 @@
     <div class="grid rusts">
       {#each RUST_LEVELS as item (item.level)}
         <div class="card">
-          <span class="figure"><Mascot mood={item.level === 3 ? "sad" : "idle"} rust={item.level} size={150} /></span>
+          <span class="figure"><Mascot {hat} mood={item.level === 3 ? "sad" : "idle"} rust={item.level} size={150} /></span>
           <span class="card-title">{item.level} · {item.name}</span>
           <span class="card-text">{item.text}</span>
         </div>
@@ -244,7 +272,7 @@
     <div class="sizes">
       {#each SIZES as s (s)}
         <div class="size">
-          <Mascot rust={1} size={s} animated={false} />
+          <Mascot {hat} rust={1} size={s} animated={false} />
           <span class="card-text">{s} px</span>
         </div>
       {/each}
@@ -257,9 +285,9 @@
     <div class="themes">
       {#each ["light", "dark"] as theme (theme)}
         <div class="theme" data-theme={theme}>
-          <Mascot mood="happy" rust={0} size={120} />
-          <Mascot mood="idle" rust={1} size={120} />
-          <Mascot mood="sad" rust={3} size={120} />
+          <Mascot {hat} mood="happy" rust={0} size={120} />
+          <Mascot {hat} mood="idle" rust={1} size={120} />
+          <Mascot {hat} mood="sad" rust={3} size={120} />
         </div>
       {/each}
     </div>
@@ -373,8 +401,26 @@
   .stage-figure {
     display: flex;
     justify-content: center;
-    padding: 20px 0 4px;
+    padding: 60px 0 4px;
   }
+
+  .stage-figure :global(svg) { max-width: 100%; height: auto; }
+  .pose-controls { display: flex; gap: 6px; margin: 16px 0; }
+  .pose-controls select {
+    min-width: 0;
+    padding: 6px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    color: var(--text);
+    background: var(--panel);
+    font: inherit;
+  }
+  .hats { grid-template-columns: repeat(auto-fit, minmax(min(128px, 100%), 1fr)); }
+  @media (min-width: 760px) {
+    .hats { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  }
+  .hats .card { cursor: pointer; padding: 32px 6px 12px; font-size: .875rem; overflow-wrap: anywhere; }
+  .hats .card[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
 
   .controls h2 {
     margin-top: 20px;
@@ -471,7 +517,7 @@
     grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
   }
   .moods {
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
   }
 
   .card {
@@ -498,7 +544,7 @@
 
   .figure {
     display: block;
-    padding-top: 14px;
+    padding-top: 24px;
   }
 
   .card-title {
@@ -539,6 +585,7 @@
 
   .theme {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-evenly;
     padding: 36px 12px 24px;
     border: 1px solid var(--line);

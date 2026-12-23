@@ -1,7 +1,7 @@
 // Проверка обмена на двух устройствах в памяти. Запуск на Node 24: node scripts/check-sync.mjs
 import assert from "node:assert/strict";
 import { channel, newSecret, randomBytes } from "../src/lib/sync.ts";
-import { greeting, holiday } from "../src/lib/mascot/calendar.ts";
+import { activeHat, HATS, greeting, holiday } from "../src/lib/mascot/calendar.ts";
 
 const secret = newSecret();
 const a = [...randomBytes()];
@@ -17,9 +17,22 @@ await assert.rejects(phone.decode(packet.slice(0, -8)));
 await assert.rejects((await channel(secret, false, b, [...randomBytes()])).decode(packet));
 await assert.rejects((await channel(newSecret(), false, b, a)).decode(packet));
 
-for (const [month, day, hat] of [[12, 24, "none"], [12, 25, "winter"], [1, 8, "winter"], [1, 9, "none"],
-  [2, 14, "hearts"], [6, 1, "summer"], [9, 1, "graduate"], [10, 31, "witch"], [11, 1, "none"]]) {
-  assert.equal(holiday(new Date(2026, month - 1, day)), hat);
+// Начало и конец праздника по местному времени, включая переход через Новый год.
+for (const [month, day, length, hat] of [
+  [12, 25, 15, "winter"], [2, 14, 1, "hearts"], [6, 1, 7, "summer"],
+  [9, 1, 1, "graduate"], [10, 29, 3, "witch"],
+]) {
+  const start = new Date(2028, month - 1, day);
+  const end = new Date(2028, month - 1, day + length);
+  assert.equal(holiday(new Date(start.getTime() - 1)), "none");
+  assert.equal(holiday(start), hat);
+  assert.equal(holiday(new Date(end.getTime() - 1)), hat);
+  assert.equal(holiday(end), "none");
+  for (const everyday of Object.keys(HATS)) {
+    assert.equal(activeHat(everyday, true, hat), hat);
+    assert.equal(activeHat(everyday, false, hat), everyday);
+    assert.equal(activeHat(everyday, true, holiday(end)), everyday);
+  }
 }
 console.log("Обмен данными и праздничный календарь проверены.");
 

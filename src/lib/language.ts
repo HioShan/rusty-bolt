@@ -1,6 +1,7 @@
 import { translateStatus } from "./status";
 import awards from "../../content/en/achievements.json";
 import { HATS, type Hat } from "./mascot/calendar";
+import { MOOD_NAMES, type Mood } from "./mascot/moods";
 import { settings } from "./settings.svelte";
 import cards from "../../content/en/cards.json";
 
@@ -31,4 +32,14 @@ const hats: Record<Hat, string> = {
 
 export function hatName(hat: Hat) {
   return tr(HATS[hat], hats[hat]);
+}
+
+const moods: Record<Mood, string> = {
+  idle: "Calm", happy: "Happy", sad: "Sad", surprised: "Surprised", thinking: "Thinking",
+  sleeping: "Asleep", proud: "Proud", curious: "Reading code", support: "Supportive",
+  wink: "Winking", yawn: "Yawning", adjust: "Adjusting the nut",
+};
+
+export function moodName(mood: Mood) {
+  return tr(MOOD_NAMES[mood], moods[mood]);
 }

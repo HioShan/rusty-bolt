@@ -436,7 +436,9 @@
     flex: none;
     align-self: center;
     width: 8.5rem;
-    height: 10.625rem;
+    /* Часть свободного места под тенью оставляем сверху для прыжка в шапке. */
+    margin-top: 1.25rem;
+    height: 9.375rem;
     padding: 0;
     border: none;
     background: none;

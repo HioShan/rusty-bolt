@@ -3,7 +3,7 @@
   import { settings, setSetting } from "$lib/settings.svelte";
   import { progress } from "$lib/progress.svelte";
   import { react } from "$lib/shell/shell.svelte";
-  import { wardrobe, canWear, holiday, type Outfit } from "./calendar";
+  import { wardrobe, canWear, festiveHat, type Outfit } from "./calendar";
   import Mascot from "./Mascot.svelte";
 
   const awards = $derived(progress.view.achievements);
@@ -19,8 +19,8 @@
 <div class="wardrobe">
   <strong>{tr("Гардероб", "Wardrobe")} · {count} {tr("из", "of")} {wardrobe.length - 1}</strong>
   <p>{tr("Открывай новые образы за достижения. Выбор сохраняется на этом устройстве.", "Earn achievements to unlock hats. Your choice is saved on this device.")}</p>
-  {#if settings.festive && holiday(new Date()) !== "none"}
-    <p>{tr("Сегодня у Rusty праздник. Чтобы увидеть выбранный образ, выключи праздничные шапки.", "Rusty is celebrating today. Turn off holiday hats to see your selection.")}</p>
+  {#if settings.festive && $festiveHat !== "none"}
+    <p>{tr(`Сегодня на Rusty «${hatName($festiveHat)}». После праздника вернётся выбранный образ.`, `Rusty is wearing the ${hatName($festiveHat)} hat today. Your selection will return after the holiday.`)}</p>
   {/if}
   <div class="grid">
     {#each wardrobe as item (item.id)}
@@ -45,7 +45,7 @@
     font: inherit; font-size: .85rem; background: var(--panel); color: var(--text);
     border: 1px solid var(--line); border-radius: .85rem; padding: .6rem .4rem; cursor: pointer;
   }
-  .portrait { height: 54px; overflow: hidden; }
+  .portrait { height: 58px; padding-top: 3px; overflow: hidden; }
   button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-soft); }
   button:disabled { cursor: default; }
   button:disabled .portrait { filter: grayscale(.85); opacity: .7; }
