@@ -339,6 +339,9 @@
   main {
     width: 100%;
     max-width: 1080px;
+    /* На Android прокручиваем витрину между системными полосами. */
+    max-height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - var(--keyboard-height));
+    overflow-y: auto;
     margin: 0 auto;
     padding: 28px 20px 72px;
     box-sizing: border-box;
