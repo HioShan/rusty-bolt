@@ -1,7 +1,18 @@
 import assert from "node:assert/strict";
 import { translateStatus } from "../src/lib/status.ts";
 import messages from "../content/en/messages.json" with { type: "json" };
-import { checkDue, saveRelease, readRelease, describe, fetchRelease, latestUrl, newer, packages, preview, repository } from "../src/lib/update.ts";
+import {
+  checkDue, saveRelease, readRelease, describe, fetchRelease, latestUrl, newer, packages,
+  preview, repository, GitHubLimit, releaseNotes, retryTime, validRetry,
+} from "../src/lib/update.ts";
+
+const notes = "New hats\r\n\r\n---\r\n\r\nПо-русски\r\n\r\nНовые шапки";
+assert.equal(releaseNotes(notes, "en"), "New hats");
+assert.equal(releaseNotes(notes, "ru"), "Новые шапки");
+assert.equal(releaseNotes(notes.replace("По-русски", "## По-русски"), "ru"), "Новые шапки");
+assert.equal(releaseNotes("Only English", "ru"), "Only English");
+assert.equal(releaseNotes("News\n---\nDownloads", "en"), "News\n---\nDownloads");
+assert.equal(releaseNotes("News\n---\nПо-русски\n", "en"), "News\n---\nПо-русски\n");
 
 assert.ok(newer("v0.10.0", "0.9.9"));
 assert.ok(!newer("0.2.0", "0.2.0"));
@@ -26,6 +37,14 @@ for (const platform of Object.keys(packages)) {
 }
 // Проверяем повторное открытие, установку новой версии, порчу памяти и перевод часов.
 const day = 86400000;
+const limit = { "x-ratelimit-remaining": "0", "x-ratelimit-reset": String(day / 1000 + 300) };
+assert.equal(retryTime(new Headers(limit), day), day + 300_000);
+assert.equal(retryTime(new Headers({ ...limit, "retry-after": "120" }), day), day + 120_000);
+assert.equal(retryTime(new Headers({ "retry-after": "garbage" }), day), day + 60_000);
+assert.equal(retryTime(new Headers({ "x-ratelimit-reset": "87000" }), day), day + 60_000);
+assert.equal(retryTime(new Headers(limit), day * 2), day * 2 + 60_000);
+assert.ok(validRetry(day + 1, day));
+for (const value of [day, day - 1, day * 2 + 1, NaN, Infinity]) assert.ok(!validRetry(value, day));
 assert.ok(!checkDue(2 * day, day + 1, 0));
 assert.ok(!checkDue(2 * day, 0, day + 1));
 assert.ok(checkDue(2 * day, day, 0));
@@ -39,9 +58,19 @@ assert.equal(readRelease("bad json", "1.0.0", "android", day), null);
 assert.equal(readRelease(cached.replace("v1.0.0", "../other"), "0.11.10", "android", day), null);
 const original = globalThis.fetch;
 try {
-  for (const [status, message] of [[404, /недоступен/], [403, /ограничил/], [429, /ограничил/], [500, /не ответил/]]) {
+  for (const [status, message] of [[404, /недоступен/], [403, /отклонил/], [429, /ограничил/], [500, /не ответил/]]) {
     globalThis.fetch = async () => new Response(null, { status });
     await assert.rejects(fetchRelease("0.2.0", "linux"), message);
+  }
+  for (const [status, headers, message] of [
+    [403, { "x-ratelimit-remaining": "0" }, ""],
+    [403, {}, "You have exceeded a secondary rate limit."],
+    [429, { "retry-after": "100" }, ""],
+  ]) {
+    globalThis.fetch = async () => Response.json({ message }, { status, headers });
+    const earliest = Date.now() + (status === 429 ? 100_000 : 60_000);
+    await assert.rejects(fetchRelease("1.0.0", "linux"),
+      error => error instanceof GitHubLimit && error.retryAt >= earliest);
   }
   globalThis.fetch = async () => new Response("<html>");
   await assert.rejects(fetchRelease("1.0.0", "linux"), /стабильного/);

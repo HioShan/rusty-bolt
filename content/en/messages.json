@@ -26,6 +26,7 @@
   "Нет подходящего стабильного релиза.": "No compatible stable release found.",
   "Публичный релиз пока недоступен. Возможно, репозиторий закрыт или сборка ещё не опубликована.": "No public release is available yet. The repository may be private or the build may still be unpublished.",
   "GitHub ограничил запросы. Попробуй позже.": "GitHub is limiting requests. Try again later.",
+  "GitHub отклонил запрос. Открой страницу релизов в браузере.": "GitHub denied the request. Open the releases page in your browser.",
   "GitHub не ответил на запрос. Попробуй позже.": "GitHub didn’t respond. Try again later.",
   "GitHub долго не отвечает. Попробуй позже.": "The GitHub request timed out. Try again later.",
   "Нет связи с GitHub. Учиться можно без интернета.": "Can’t reach GitHub. You can keep learning offline.",

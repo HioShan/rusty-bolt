@@ -8,6 +8,38 @@ export const packages = {
 };
 export type Platform = keyof typeof packages;
 
+// В двуязычном описании релиза английская часть идёт первой.
+// Незнакомое оформление показываем целиком, чтобы не потерять инструкцию.
+export function releaseNotes(notes: string, language: "en" | "ru") {
+  const parts = notes.split(/\r?\n---[ \t]*\r?\n\s*(?:## )?По-русски[ \t]*\r?\n/);
+  if (parts.length !== 2 || parts.some(part => !part.trim())) return notes;
+  return parts[language === "en" ? 0 : 1].trim();
+}
+
+export class GitHubLimit extends Error {
+  retryAt: number;
+
+  constructor(retryAt: number) {
+    super("GitHub ограничил запросы. Попробуй позже.");
+    this.retryAt = retryAt;
+  }
+}
+
+// Retry-After — задержка в секундах, X-RateLimit-Reset — время по UTC в секундах.
+// При дополнительном ограничении без срока выдерживаем хотя бы минуту.
+export function retryTime(headers: Headers, now: number) {
+  const delay = Number(headers.get("retry-after"));
+  const reset = Number(headers.get("x-ratelimit-reset")) * 1000;
+  if (Number.isSafeInteger(delay) && delay > 0 && delay <= 86400) return now + delay * 1000;
+  if (headers.get("x-ratelimit-remaining") === "0" && validRetry(reset, now)) return reset;
+  return now + 60_000;
+}
+
+// Повреждённая запись или перевод часов не должны навсегда отключить проверку.
+export function validRetry(time: number, now: number) {
+  return Number.isSafeInteger(time) && time > now && time - now <= 86_400_000;
+}
+
 export function versionParts(value: string) {
   if (!/^v?(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})$/.test(value)) {
     throw new Error("Не удалось распознать номер стабильной версии.");
@@ -76,7 +108,16 @@ export async function latestRelease(): Promise<Release> {
       cache: "no-store", headers: { Accept: "application/vnd.github+json" },
     });
     if (response.status === 404) throw new Error("Публичный релиз пока недоступен. Возможно, репозиторий закрыт или сборка ещё не опубликована.");
-    if ([429, 403].includes(response.status)) throw new Error("GitHub ограничил запросы. Попробуй позже.");
+    if (response.status === 403 || response.status === 429) {
+      const headers = response.headers;
+      if (response.status === 403 && !headers.has("retry-after") && headers.get("x-ratelimit-remaining") !== "0") {
+        const reason = await response.json().catch(() => null);
+        if (!/rate limit/i.test(reason?.message ?? "")) {
+          throw new Error("GitHub отклонил запрос. Открой страницу релизов в браузере.");
+        }
+      }
+      throw new GitHubLimit(retryTime(headers, Date.now()));
+    }
     if (!response.ok) throw new Error("GitHub не ответил на запрос. Попробуй позже.");
     const data = await response.json().catch((error) => {
       if (error instanceof SyntaxError) throw new Error("Нет подходящего стабильного релиза.");

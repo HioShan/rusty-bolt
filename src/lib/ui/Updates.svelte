@@ -1,7 +1,7 @@
 <script lang="ts">
   import { statusText, tr } from "$lib/language";
   import { openUrl } from "@tauri-apps/plugin-opener";
-  import { preview, repository } from "$lib/update";
+  import { preview, releaseNotes, repository } from "$lib/update";
   import { checkUpdates, platform, updates } from "$lib/updates.svelte";
   import { settings, setSetting } from "$lib/settings.svelte";
   import Toggle from "./Toggle.svelte";
@@ -43,21 +43,29 @@
   {#if example}
     <div class="demo">{tr("Демонстрация · без скачивания и установки", "Demo · nothing will be downloaded or installed")}</div>
   {:else}
-    <button class="main-button" disabled={updates.checking} onclick={() => { message = ""; void checkUpdates(); }}>
+    <button class="main-button" disabled={updates.checking || !!updates.retryAt} onclick={() => { message = ""; void checkUpdates(); }}>
       {updates.checking ? tr("Проверяю GitHub…", "Checking GitHub…") : tr("Проверить обновления", "Check for updates")}
     </button>
     {#if updates.last}<small>{tr("Последняя успешная проверка", "Last successful check")} · {new Date(updates.last).toLocaleString(tr("ru-RU", "en-US"))}</small>{/if}
-    {#if updates.error}<p role="status">{statusText(updates.error)}</p>{/if}
+    {#if updates.retryAt}
+      <p role="status">
+        {tr("GitHub ограничил запросы. Следующая проверка доступна с", "GitHub is limiting requests. You can check again after")}
+        {new Date(updates.retryAt).toLocaleString(tr("ru-RU", "en-US"))}.
+        {tr("Страницу релизов можно открыть уже сейчас.", "You can still open the releases page.")}
+      </p>
+    {:else if updates.error}
+      <p role="status">{statusText(updates.error)}</p>
+    {/if}
   {/if}
-  {#if release && (example || !updates.checking && (!updates.error || release.available))}
+  {#if release && (example || !updates.checking)}
     {#if !example && updates.cached}
-      <small>{tr("Сохранённый результат. Для актуальных сведений проверь GitHub ещё раз.", "Saved result. Check GitHub again for the latest information.")}</small>
+      <small>{tr("При последней успешной проверке на GitHub была версия", "Latest release at the last successful check was")} {release.version}.</small>
     {/if}
     {#if release.available}
       <article>
         <small>{example ? tr("ПРИМЕР РЕЛИЗА", "SAMPLE RELEASE") : tr("ДОСТУПНА НОВАЯ ВЕРСИЯ", "UPDATE AVAILABLE")}</small>
         <strong>Rusty Bolt {release.version}</strong>
-        {#if release.notes}<p class="notes">{example ? tr(release.notes, "• New review exercises\n• Improved hints from Rusty\n• Easier code example search") : release.notes}</p>{/if}
+        {#if release.notes}<p class="notes">{example ? tr(release.notes, "• New review exercises\n• Improved hints from Rusty\n• Easier code example search") : releaseNotes(release.notes, settings.language)}</p>{/if}
         {#if release.file}
           <small>{release.file.name} · {(release.file.size / 1048576).toFixed(1)} {tr("МБ", "MB")}</small>
           {#if simulated}
@@ -76,7 +84,7 @@
         {/if}
         {#if !example}<button class="link" onclick={() => visit(release.page)}>{tr("Описание на GitHub ↗", "Release notes on GitHub ↗")}</button>{/if}
       </article>
-    {:else}
+    {:else if !updates.cached}
       <p role="status">{tr("Более свежей стабильной версии на GitHub нет.", "There’s no newer stable release on GitHub.")}</p>
     {/if}
   {/if}
