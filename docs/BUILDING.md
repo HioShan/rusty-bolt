@@ -266,8 +266,9 @@ bash scripts/test-windows-ui.sh
 
 ```bash
 npm run tauri bundle -- --ci --bundles appimage
+version=$(node -p "require('./package.json').version")
 cd src-tauri/target/release/bundle/appimage
-cp "Rusty Bolt_1.0.0_amd64.AppImage" rusty-bolt-linux-x86_64.AppImage
+cp "Rusty Bolt_${version}_amd64.AppImage" rusty-bolt-linux-x86_64.AppImage
 ```
 
 На системах, где запрещено монтирование через FUSE, проверен запуск с распаковкой во временную папку.
@@ -291,6 +292,10 @@ APPIMAGE_EXTRACT_AND_RUN=1 ./rusty-bolt-linux-x86_64.AppImage
 - Windows x86-64 — `rusty-bolt-windows-x86_64.exe`
 
 Если вложения нет, приложение показывает ссылку на описание релиза. Установка ручная. Локальная сборка Linux с `--no-bundle` не создаёт AppImage.
+
+Если GitHub временно ограничил запросы, приложение и `npm run check:github` показывают время следующей проверки. Приложение сохраняет паузу при перезапуске. Окончание паузы разблокирует кнопку без автоматической отправки запроса. Страница релизов в браузере остаётся доступна по отдельной кнопке.
+
+В описании релиза сначала пиши английскую часть, затем на отдельных строках `---` и `По-русски`, затем русский текст. Так приложение сможет показать нужную часть на языке интерфейса. Если разделителя нет, оно покажет весь текст.
 
 ## Сборки GitHub Actions
 
