@@ -6,7 +6,7 @@
   import Lab from "$lib/lesson/Lab.svelte";
   import TopicMap from "$lib/lesson/TopicMap.svelte";
   import Placement from "$lib/lesson/Placement.svelte";
-  import Review from "$lib/lesson/Review.svelte";
+  import ReviewSession from "$lib/lesson/ReviewSession.svelte";
   import Handbook from "$lib/lesson/Handbook.svelte";
   import LessonTree from "$lib/shell/LessonTree.svelte";
   import Screen from "$lib/shell/Screen.svelte";
@@ -55,7 +55,7 @@
     <Placement />
   {:else if training}
     <a href="/lessons">{tr("← К списку уроков", "← All lessons")}</a>
-    <Review />
+    <ReviewSession />
   {:else if reading}
     <a href="/lessons">{tr("← К списку уроков", "← All lessons")}</a>
     <Handbook />
