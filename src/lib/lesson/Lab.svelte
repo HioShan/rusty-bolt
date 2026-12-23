@@ -12,6 +12,7 @@
   import Assembly from "./Assembly.svelte";
   import Inspection from "./Inspection.svelte";
   import { assembly, checkResults, programFor, englishStamping, inspection, practices, stamping } from "./workshop";
+  import CompilerGuide from "./CompilerGuide.svelte";
   import Terminal from "./Terminal.svelte";
 
   type Output = { stage: "compile" | "run"; success: boolean; stdout: string; stderr: string };
@@ -329,19 +330,8 @@
       </section>
     {/if}
     {#if output}
-      {#if practice?.id === assembly.id && code === resultCode && output.stage === "compile" && output.stderr.includes("E0308")}
-        <p>{tr("Функция fits должна вернуть bool. Проверь, что обе ветки дают true или false.", "The fits function must return a bool. Check that both branches produce true or false.")}</p>
-      {:else if practice && practice.id !== stamping.id && code === resultCode && output.stage === "compile" && output.stderr.includes("E0308")}
-        <p>{tr("Компилятор ожидал другой тип. Проверь, что функция возвращает число и после вычисления нет точки с запятой.", "The compiler expected a different type. Check that the function returns a number and the last expression has no semicolon.")}</p>
-      {/if}
-      {#if code === resultCode && output.stage === "compile"}
-        {#if output.stderr.includes("E0382")}
-          <p>{tr("Значение уже перемещено. Найди, кому оно досталось. Если нужно только чтение, проверь, можно ли передать ссылку.", "This value has already moved. Find its new owner. If you only need to read the value, see whether you can pass a reference.")}</p>
-        {:else if output.stderr.includes("E0502") || output.stderr.includes("E0499")}
-          <p>{tr("Заимствования пересеклись. Найди последнее использование первой ссылки и проверь, можно ли закончить работу с ней до следующей правки.", "The borrows overlap. Find the last use of the first reference. Can you finish using it before the next change?")}</p>
-        {:else if practice?.id === stamping.id && output.stderr.includes("E0308")}
-          <p>{tr("Проверь тип параметра stamp. В этом задании main передаёт изменяемую ссылку на String.", "Check the parameter type in stamp. Here main passes a mutable reference to a String.")}</p>
-        {/if}
+      {#if code === resultCode && output.stage === "compile" && !output.success}
+        <CompilerGuide message={output.stderr} practice={practice?.id} />
       {/if}
       <p role="status">{code !== resultCode ? tr("Результат предыдущего кода", "Output from the previous code") : output.success ? tr("Программа завершилась", "Program finished") : output.stage === "compile" ? tr("Не удалось собрать программу", "Build failed") : tr("Программа завершилась с ошибкой", "Program exited with an error")}</p>
       {#if output.stdout || output.success}<Terminal label={tr("На экране", "Output")} text={output.stdout || tr("Нет вывода", "No output")} />{/if}

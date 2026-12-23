@@ -37,7 +37,13 @@ Already know some Rust? Take the placement test or pick a topic on the map. Ever
 - **Learn offline.** Lessons and progress live on your device. The desktop lab runs code with your installed Rust compiler. On Android you can choose to open Rust Playground online.
 - **Switch devices or languages.** Pair by QR code on the same local network or transfer progress with a JSON file. Switching between English and Russian keeps your place.
 
-### Sync and backups in the 1.1.0 source build
+### When you get stuck
+
+Open the `while` lesson and choose **Step through the code**. Follow the highlighted line, watch the counter change and see when each line of output appears. You can step back at any time.
+
+**Practice and mistakes** suggests a topic based on your missed first attempts. In the desktop lab, a short hint points to the first compiler error. The full message stays available.
+
+### Sync and backups
 
 Leave the lesson on both devices and open **Settings → Sync**. If your computer’s address changes, your paired phone will try to find it on the local network. If Wi-Fi blocks discovery, use **Change computer address** to keep your pairing.
 
@@ -95,7 +101,13 @@ Rusty Bolt is an independent project. It is not affiliated with or endorsed by t
 - **Без интернета.** Курс и прогресс хранятся на устройстве. Лаборатория на компьютере запускает код через установленный компилятор Rust. На Android по желанию можно открыть Rust Playground в браузере.
 - **Два устройства и два языка.** Для синхронизации в одной локальной сети отсканируй QR-код. Прогресс также можно перенести файлом JSON. При смене языка место в уроке сохраняется.
 
-### Синхронизация и резервные копии в сборке 1.1.0 из исходников
+### Если что-то непонятно
+
+Открой урок про `while` и нажми **Разобрать по шагам**. Следи за выделенной строкой, изменением счётчика и выводом программы. К любому шагу можно вернуться.
+
+В разделе **Тренировка и ошибки** появится тема для повтора с учётом ошибок в первых попытках. В лаборатории на ПК подсказка поможет найти первую ошибку компилятора. Полное сообщение останется под рукой.
+
+### Синхронизация и резервные копии
 
 Выйди из урока на обоих устройствах и открой **Настройки → Синхронизация**. Если адрес компьютера изменился, привязанный телефон попробует найти его в домашней сети. Если Wi-Fi блокирует поиск, нажми **Изменить адрес ПК**. Привязка сохранится.
 

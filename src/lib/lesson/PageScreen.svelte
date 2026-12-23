@@ -7,9 +7,11 @@
   // кода, окно терминала, схема и пояснение под кодом.
   import type { PageScreen } from "./api";
   import CodeBlock from "./CodeBlock.svelte";
+  import Execution from "./Execution.svelte";
   import Ownership from "./Ownership.svelte";
   import SliceDemo from "./SliceDemo.svelte";
   import Flow from "./Flow.svelte";
+  import CompilerGuide from "./CompilerGuide.svelte";
   import RichText from "./RichText.svelte";
   import Terminal from "./Terminal.svelte";
   import { splitLead } from "./text";
@@ -29,6 +31,10 @@
     {#key screen.code}
       <Ownership code={screen.code} frames={screen.frames} output={screen.output} />
     {/key}
+  {:else if screen.code && screen.output && screen.execution?.length}
+    {#key screen.code}
+      <Execution code={screen.code} output={screen.output} frames={screen.execution} highlight={screen.highlight} />
+    {/key}
   {:else if screen.code !== null}
     <CodeBlock
       code={screen.code}
@@ -38,6 +44,8 @@
       errorHighlight={screen.error_highlight}
     />
   {/if}
+
+  {#if screen.error}<CompilerGuide message={screen.error} />{/if}
 
   {#if screen.slice_demo}
     {#key screen.code}

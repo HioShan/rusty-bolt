@@ -75,6 +75,7 @@ jobs:
           npm run check
           npm run check:updates
           node scripts/check-sync.mjs
+          node scripts/check-learning.mjs
           node scripts/check-slices.mjs
           node scripts/check-workshop.mjs
           cargo test --locked --manifest-path src-tauri/Cargo.toml

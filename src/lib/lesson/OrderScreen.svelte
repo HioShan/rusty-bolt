@@ -134,6 +134,12 @@
 </script>
 
 <article class="exercise">
+  {#if progress.verdict?.misplaced}
+    {@const line = progress.verdict.misplaced}
+    <p role="status">{line === 1
+      ? tr("Начни с первой строки. Что должно идти до остальных команд?", "Start with line 1. What needs to come before the other lines?")
+      : tr(`До строки ${line} порядок верный. Найди, что должно идти сразу после строки ${line - 1}.`, `The order is correct up to line ${line - 1}. Which line should come next?`)}</p>
+  {/if}
   <!-- Программа, которую собирает ученик. -->
   <div class="program" class:open={output !== null} class:wrong={locked && !solved}>
     <ol>
@@ -144,6 +150,7 @@
           <button
             type="button"
             class="row placed"
+            class:misplaced={progress.verdict?.misplaced === position + 1}
             class:dragged={dragged === index}
             style:transform={dragged === index ? `translateY(${offset}px)` : undefined}
             disabled={locked}
@@ -194,6 +201,11 @@
 </article>
 
 <style>
+  p { font-size: .95rem; margin: 0; }
+  .program .row.misplaced {
+    box-shadow: inset .24rem 0 var(--accent);
+    background-color: color-mix(in srgb, var(--accent) 15%, transparent);
+  }
   .exercise {
     display: flex;
     flex-direction: column;

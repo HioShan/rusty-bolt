@@ -1,6 +1,7 @@
 <script lang="ts">
   import { tr } from "$lib/language";
   import PageScreen from "./PageScreen.svelte";
+  import CompilerGuide from "./CompilerGuide.svelte";
   import RichText from "./RichText.svelte";
   import type { ExerciseScreen, LessonView, PageScreen as Page } from "./api";
   import type { Progress } from "./progress";
@@ -37,6 +38,10 @@
   <WriteScreen {screen} bind:progress />
 {:else if screen.kind === "spot"}
   <SpotScreen {screen} bind:progress />
+{/if}
+
+{#if progress.verdict?.correct && progress.verdict.error}
+  <CompilerGuide message={progress.verdict.error} />
 {/if}
 
 {#if !progress.verdict?.correct}

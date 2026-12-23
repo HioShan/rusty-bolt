@@ -1,11 +1,12 @@
 import type { ExerciseScreen } from "./api";
+import { afterAttempt, readMisses, type Miss } from "./focus";
 
 // В журнал попадает только номер задания и его вопрос. Код ученика не копируется.
 const key = "rusty-bolt.review";
-function read(): string[] {
+function read(): Miss[] {
   try {
     const data = JSON.parse(localStorage.getItem(key) ?? "[]");
-    if (Array.isArray(data)) return data.filter((entry) => typeof entry === "string");
+    return readMisses(data);
   } catch {
     // Если журнал недоступен, тренироваться всё равно можно.
   }
@@ -18,7 +19,7 @@ export function taskId(lesson: string, index: number, screen: ExerciseScreen) {
   return JSON.stringify([lesson, index, screen.kind, screen.question]);
 }
 
-function save(items: string[]) {
+function save(items: Miss[]) {
   review.missed = items;
   try {
     localStorage.setItem(key, JSON.stringify(items));
@@ -29,9 +30,8 @@ function save(items: string[]) {
 }
 
 export function recordAttempt(id: string, correct: boolean, tries: number) {
-  if (!correct && !review.missed.includes(id)) save([...review.missed, id]);
-  // Исправление сразу после подсказки ещё не означает, что тема запомнилась.
-  if (correct && tries === 1 && review.missed.includes(id)) save(review.missed.filter((item) => item !== id));
+  const updated = afterAttempt(review.missed, id, correct, tries);
+  if (updated !== review.missed) save(updated);
 }
 
 export function clearReview() {

@@ -67,7 +67,14 @@ export interface MemoryFrame {
   writer: string | null;
 }
 
+export interface ExecutionFrame {
+  line: number;
+  action: "bind" | "assign" | "shadow" | "yes" | "no" | "print" | "break" | "next" | "end";
+  values: [string, number][];
+}
+
 export interface PageScreen {
+  execution?: ExecutionFrame[];
   kind: "page";
   role: "hook" | "explain";
   title: string;
@@ -190,6 +197,7 @@ export type Answer =
 
 /** Результат проверки ответа. */
 export interface Verdict {
+  misplaced?: number;
   difference?:
     | { kind: "changed"; line: number; got: string; want: string }
     | { kind: "missing"; after: string | null; want: string }

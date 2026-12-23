@@ -146,7 +146,7 @@
   }
 
   .focused .row:not(.lit) {
-    opacity: 0.42;
+    opacity: var(--unlit-opacity, 0.42);
   }
 
   .row.lit {

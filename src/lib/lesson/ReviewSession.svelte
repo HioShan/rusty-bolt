@@ -1,6 +1,7 @@
 <script lang="ts">
   import { settings } from "$lib/settings.svelte";
   import { localLesson, switchExamples, verdictText } from "./english";
+  import { focusTopics, focusRound } from "./focus";
   import { recentLessons, weeklyTasks } from "./week";
   import { statusText, tr } from "$lib/language";
   import { onMount, untrack } from "svelte";
@@ -22,6 +23,7 @@
   let solved = $state(0);
   let work = $state(blankProgress());
   let scheduled = $state(false);
+  let focused = $state<string[]>([]);
   let loading = $state(true);
   let busy = $state(false);
   let problem = $state("");
@@ -39,7 +41,9 @@
     if (item) untrack(() => switchExamples(item.lesson, item.screen, work, english));
   });
   const answer = $derived(current ? answerOf(current.screen, work) : null);
-  const mistakes = $derived(tasks.filter((task) => review.missed.includes(task.id)));
+  const topics = $derived(focusTopics(tasks, review.missed));
+  const mistakes = $derived(topics.flatMap(topic => topic.pending));
+  const cleared = $derived(focused.filter(id => !review.missed.some(item => item.id === id)).length);
   const quick = $derived(tasks.filter((task) => progress.view.lessons[task.lesson] && task.screen.kind !== "write"));
 
   const weekly = $derived(weeklyTasks(recentLessons(progress.view.lessons, today()), tasks));
@@ -71,11 +75,17 @@
   }
   onMount(() => { void load(); });
 
-  function start(pool: Task[], byDate = false) {
+  function practiceTopic(pending: Task[]) {
+    const pool = focusRound(pending, tasks, !!progress.view.lessons[pending[0].lesson]);
+    start(pool, false, pending.slice(0, 3).map(task => task.id));
+  }
+
+  function start(pool: Task[], byDate = false, focus: string[] = []) {
     scheduled = byDate;
     if (!pool.length) return;
+    focused = focus;
     const shuffled = [...pool];
-    for (let i = shuffled.length - 1; i > 0; i--) {
+    for (let i = shuffled.length - 1; !focus.length && i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
     }
@@ -132,6 +142,19 @@
   {#if loading || !progress.ready}
     <p>{tr("Подбираю задания…", "Choosing exercises…")}</p>
   {:else if !round.length}
+    {#if topics.length}
+      {@const topic = topics[0]}
+      <section class="focus">
+        <small>{tr("С чего начать", "Focus for today")}</small>
+        <h2>{localLesson(topic.pending[0].source).title}</h2>
+        <p>{tr("Заданий для повтора", "Exercises to revisit")} · {topic.pending.length}<br />
+          {tr("Ошибок с первой попытки", "Missed first attempts")} · {topic.rounds}</p>
+        <p>{progress.view.lessons[topic.lesson]
+          ? tr("Начнём с ошибок и добавим другие задания по этой теме, если останется место.", "Start with mistakes, then try another exercise on the same topic if there’s room.")
+          : tr("Урок ещё идёт. Повторим только знакомые задания.", "This lesson is in progress. You’ll only see exercises you’ve tried.")}</p>
+        <button class="main-button" onclick={() => practiceTopic(topic.pending)}>{tr("Потренировать тему", "Practice this topic")}</button>
+      </section>
+    {/if}
     {#if weekly.length}
       <section>
         <h2>{tr("Практика недели", "Weekly practice")}</h2>
@@ -153,8 +176,11 @@
     <section>
       <h2>{tr("Работа над ошибками", "Review mistakes")} · {mistakes.length}</h2>
       <p>{tr("Ошибки запоминаются на этом устройстве. Реши задание с первой попытки при повторении, и оно исчезнет из списка.", "Mistakes are saved on this device. Get an exercise right on the first try during review to remove it from this list.")}</p>
-      {#each [...new Set(mistakes.map((task) => localLesson(task.source).title))] as title}
-        <p>{title} · {mistakes.filter((task) => localLesson(task.source).title === title).length}</p>
+      {#each topics as topic (topic.lesson)}
+        <button class="topic" onclick={() => practiceTopic(topic.pending)}>
+          <span>{localLesson(topic.pending[0].source).title}</span>
+          <b>{topic.pending.length} →</b>
+        </button>
       {/each}
       <button class="main-button" disabled={!mistakes.length} onclick={() => start(mistakes)}>
         {mistakes.length ? tr("Разобрать ошибки", "Review mistakes") : tr("Пока нет ошибок", "No mistakes yet")}
@@ -193,6 +219,10 @@
     <section>
       <h2>{tr("Тренировка завершена", "Review complete")}</h2>
       <p>{tr("Решено", "Solved")} {solved} {tr("из", "of")} {round.length}. {tr("С первой попытки", "On the first try")} · {first}.</p>
+      {#if focused.length}
+        <p>{tr(`Убрано из списка ошибок · ${cleared} из ${focused.length}. `, `Cleared from your mistakes · ${cleared} of ${focused.length}. `)}
+          {#if cleared < focused.length}{tr("Остальные можно решить заново с первой попытки.", "Try the remaining ones again in a new round.")}{/if}</p>
+      {/if}
       <button class="main-button" onclick={finish}>{tr("К тренировкам", "Back to review")}</button>
     </section>
   {/if}
@@ -201,6 +231,10 @@
 <style>
   .review, section { display: flex; flex-direction: column; gap: .9rem; min-width: 0; }
   section { border: 1px solid var(--line); padding: 1rem; border-radius: 1rem; }
+  .focus { background: var(--panel); border-left: .25rem solid var(--accent); gap: .55rem; }
+  .focus small { color: var(--accent); font-weight: 800; }
+  .topic { display: flex; justify-content: space-between; gap: .5rem; border-radius: .7rem; padding: .8rem; text-align: left; font: inherit; font-weight: 700; border: 1px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; }
+  .topic b { white-space: nowrap; color: var(--accent); }
   h2, p { margin: 0; }
   h2 { font-size: 1.1rem; }
   small, p { color: var(--muted); font-size: .9rem; }

@@ -11,6 +11,7 @@
 
 pub mod compare;
 mod drafts;
+pub mod execution;
 mod lan;
 mod lab;
 pub mod lesson;

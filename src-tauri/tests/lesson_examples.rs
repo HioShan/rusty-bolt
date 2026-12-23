@@ -84,11 +84,89 @@ fn run(folder: &Path) -> Result<String, String> {
     Ok(String::from_utf8_lossy(&result.stdout).to_string())
 }
 
+/// Добавляем контрольные точки только в тестовую копию программы. Сам пример
+/// выше проверяется без единого изменения. Сверяем порядок, ветки, значения
+/// переменных и момент появления каждой строки вывода.
+fn check_steps(lesson: &str, example: &Example) -> bool {
+    use rusty_bolt_lib::execution::{Action::*, steps};
+
+    let frames = steps(lesson, example.screen - 1);
+    if frames.is_empty() {
+        return false;
+    }
+    let mut output = example.output.as_ref().unwrap().lines();
+    let mut expected = Vec::new();
+    for frame in &frames {
+        if frame.action == Print {
+            expected.push(output.next().unwrap().to_string());
+        }
+        let mut mark = format!("@{}", frame.line);
+        for (_, value) in &frame.values {
+            mark.push_str(&format!(" {value}"));
+        }
+        if matches!(frame.action, Yes | No) {
+            mark.push_str(if frame.action == Yes { " true" } else { " false" });
+        }
+        expected.push(mark);
+    }
+    assert!(output.next().is_none());
+
+    let mut code = Vec::new();
+    for (index, line) in example.code.lines().enumerate() {
+        let n = index + 1;
+        let Some(frame) = frames.iter().find(|frame| frame.line == n) else {
+            code.push(line.to_string());
+            continue;
+        };
+        let mut mark = format!("@{n}");
+        for (name, _) in &frame.values {
+            mark.push_str(&format!(" {{{name}}}"));
+        }
+        let log = format!("println!(\"{mark}\");");
+        match frame.action {
+            Yes | No => {
+                let (keyword, test) = line.trim().strip_suffix(" {").unwrap().split_once(' ').unwrap();
+                assert!(matches!(keyword, "while" | "if"));
+                code.push(format!("{keyword} {{ let ok = {test}; println!(\"{mark} {{ok}}\"); ok }} {{"));
+            }
+            Break => {
+                assert_eq!(line.trim(), "break;");
+                code.push(log);
+                code.push(line.to_string());
+            }
+            _ => {
+                match frame.action {
+                    Bind | Shadow => assert!(line.trim().starts_with("let ")),
+                    Assign => assert!(!line.trim().starts_with("let ") && line.contains(" = ")),
+                    Print => assert!(line.trim().starts_with("println!")),
+                    Next => assert!(line.trim().starts_with("for ")),
+                    _ => unreachable!(),
+                }
+                code.push(line.to_string());
+                code.push(log);
+            }
+        }
+    }
+    if let Some(end) = frames.last().filter(|frame| frame.action == End) {
+        code.insert(code.len() - 1, format!("println!(\"@{}\");", end.line));
+    }
+    let traced = Example {
+        screen: example.screen,
+        code: code.join("\n"),
+        compiles: true,
+        output: Some(expected.join("\n")),
+        error: None,
+    };
+    check(lesson, &traced).unwrap_or_else(|error| panic!("{lesson} #{}\n{error}", example.screen));
+    true
+}
+
 #[test]
 fn every_example_matches_the_real_compiler() {
     let lessons = library::lessons().expect("в файлах уроков есть ошибка");
     let mut problems = Vec::new();
     let mut checked = 0;
+    let mut traced = 0;
 
     let english = library::english_lessons().expect("ошибка в английских примерах");
     assert_eq!(lessons.len(), english.len());
@@ -97,6 +175,8 @@ fn every_example_matches_the_real_compiler() {
             checked += 1;
             if let Err(problem) = check(&lesson.id, &example) {
                 problems.push(format!("урок «{}», экран {}: {problem}", lesson.id, example.screen));
+            } else if check_steps(&lesson.id, &example) {
+                traced += 1;
             }
         }
     }
@@ -104,6 +184,7 @@ fn every_example_matches_the_real_compiler() {
     // Убираем за собой временные файлы.
     let _ = fs::remove_dir_all(std::env::temp_dir().join(format!("rusty-bolt-examples-{}", std::process::id())));
 
+    assert_eq!(traced, 13 * 2, "разбор каждого примера на двух языках");
     assert!(checked > 0, "в уроках нет ни одного примера кода");
     assert!(problems.is_empty(), "\n{}", problems.join("\n\n"));
 }

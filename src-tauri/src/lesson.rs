@@ -471,6 +471,8 @@ pub enum ScreenView {
         mood: Mood,
         steps: Vec<Step>,
         frames: Vec<MemoryFrame>,
+        #[serde(skip_serializing_if = "Vec::is_empty")]
+        execution: Vec<crate::execution::Frame>,
         slice_demo: Option<String>,
     },
     Rubric {
@@ -543,6 +545,9 @@ pub enum Answer {
 /// Результат проверки ответа.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Verdict {
+    /// Первое несовпадение в собранной программе. Правильную строку не выдаём.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub misplaced: Option<usize>,
     pub correct: bool,
     /// Объяснение после верного ответа или подсказка после неверного.
     pub message: String,
@@ -788,9 +793,10 @@ impl Lesson {
         let screens = self
             .screens
             .iter()
-            .map(|screen| match screen {
-                Screen::Hook(page) => page.view(PageRole::Hook),
-                Screen::Explain(page) => page.view(PageRole::Explain),
+            .enumerate()
+            .map(|(index, screen)| match screen {
+                Screen::Hook(page) => page.view(PageRole::Hook, Vec::new()),
+                Screen::Explain(page) => page.view(PageRole::Explain, crate::execution::steps(&self.id, index)),
                 Screen::Rubric(rubric) => ScreenView::Rubric {
                     rubric: rubric.rubric,
                     title: rubric.title.clone(),
@@ -888,12 +894,16 @@ impl Lesson {
                     Ok(verdict(false, "", why, &None))
                 }
             }
-            (Screen::Order(order), Answer::Order { lines }) => Ok(verdict(
-                *lines == order.lines,
-                &order.explain,
-                order.hint.as_deref().unwrap_or("Порядок пока не тот. Попробуй ещё раз."),
-                &order.output,
-            )),
+            (Screen::Order(order), Answer::Order { lines }) => {
+                let mut result = verdict(
+                    *lines == order.lines,
+                    &order.explain,
+                    order.hint.as_deref().unwrap_or("Порядок пока не тот. Попробуй ещё раз."),
+                    &order.output,
+                );
+                result.misplaced = lines.iter().zip(&order.lines).position(|(a, b)| a != b).map(|i| i + 1);
+                Ok(result)
+            }
             (Screen::Fill(fill), Answer::Fill { word }) => Ok(verdict(
                 *word == fill.answer,
                 &fill.explain,
@@ -995,6 +1005,7 @@ impl Lesson {
 /// Вывод программы показываем только после верного ответа, чтобы не подсказывать заранее.
 fn verdict(correct: bool, explain: &str, hint: &str, output: &Option<String>) -> Verdict {
     Verdict {
+        misplaced: None,
         correct,
         message: if correct { explain } else { hint }.to_string(),
         error: None,
@@ -1083,7 +1094,7 @@ impl Screen {
 }
 
 impl Page {
-    fn view(&self, role: PageRole) -> ScreenView {
+    fn view(&self, role: PageRole, execution: Vec<crate::execution::Frame>) -> ScreenView {
         ScreenView::Page {
             role,
             title: self.title.clone(),
@@ -1098,6 +1109,7 @@ impl Page {
             mood: self.mood,
             steps: self.steps.clone(),
             frames: self.frames.clone(),
+            execution,
             slice_demo: self.slice_demo.clone(),
         }
     }
@@ -1381,6 +1393,7 @@ impl Write {
     /// Ученик пропустил упражнение: показываем образец, его вывод и объяснение.
     fn give_up(&self) -> Verdict {
         Verdict {
+            misplaced: None,
             correct: false,
             message: self.explain.clone(),
             error: None,
@@ -1702,7 +1715,12 @@ fact = "Факт"
         let lines = vec!["fn main() {".to_string(), "}".to_string()];
         assert!(lesson.check(3, &Answer::Order { lines }).unwrap().correct);
         let reversed = vec!["}".to_string(), "fn main() {".to_string()];
-        assert!(!lesson.check(3, &Answer::Order { lines: reversed }).unwrap().correct);
+        let mismatch = lesson.check(3, &Answer::Order { lines: reversed }).unwrap();
+        assert!(!mismatch.correct);
+        assert_eq!(mismatch.misplaced, Some(1));
+        assert!(mismatch.output.is_none());
+        let later = vec!["fn main() {".into(), "fn main() {".into()];
+        assert_eq!(lesson.check(3, &Answer::Order { lines: later }).unwrap().misplaced, Some(2));
 
         assert!(lesson.check(4, &Answer::Fill { word: "println".to_string() }).unwrap().correct);
         assert!(!lesson.check(4, &Answer::Fill { word: "main".to_string() }).unwrap().correct);
