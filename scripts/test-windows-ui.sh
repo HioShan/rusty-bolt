@@ -3,10 +3,18 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 exe=src-tauri/target/x86_64-pc-windows-gnu/release/rusty-bolt.exe
-test -s "$exe" && test -s "$(dirname "$exe")/WebView2Loader.dll" || {
+if [[ -n ${PREVIOUS_WINDOWS_INSTALLER:-} && -z ${WINDOWS_INSTALLER:-} ]]; then
+  echo "Укажи новый пакет в WINDOWS_INSTALLER, а предыдущий в PREVIOUS_WINDOWS_INSTALLER" >&2
+  exit 1
+fi
+if [[ -n ${WINDOWS_INSTALLER:-} ]]; then
+  for installer in "$WINDOWS_INSTALLER" "${PREVIOUS_WINDOWS_INSTALLER:-$WINDOWS_INSTALLER}"; do
+    test -s "$installer" || { echo "Не найден установщик $installer" >&2; exit 1; }
+  done
+elif [[ ! -s "$exe" || ! -s "$(dirname "$exe")/WebView2Loader.dll" ]]; then
   echo "Сначала запусти bash scripts/check-windows.sh" >&2
   exit 1
-}
+fi
 : "${WEBVIEW2_BROWSER_EXECUTABLE_FOLDER:?Укажи путь Windows к папке с msedgewebview2.exe}"
 compiler=x86_64-w64-mingw32-gcc
 flags=()
@@ -73,10 +81,13 @@ if [[ -n ${WINDOWS_INSTALLER:-} ]]; then
   runtime=${WEBVIEW2_BROWSER_EXECUTABLE_FOLDER##*\\}
   [[ "$runtime" =~ ^[0-9]+(\.[0-9]+){3}$ ]] || exit 1
   wine reg add 'HKCU\Software\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}' /v pv /t REG_SZ /d "$runtime" /f
-  timeout 60 wine "$WINDOWS_INSTALLER" /S /NS '/D=C:\RustyTest'
+  timeout 60 wine "${PREVIOUS_WINDOWS_INSTALLER:-$WINDOWS_INSTALLER}" /S /NS '/D=C:\RustyTest'
   exe="$WINEPREFIX/drive_c/RustyTest/rusty-bolt.exe"
-  test -s "$exe" && test -s "$(dirname "$exe")/WebView2Loader.dll" || exit 1
-  echo "Установлены программа Windows и WebView2Loader.dll"
+  test -s "$exe"
+  # Проверяем замену самой программы. Установщик может закрыться с кодом 0,
+  # даже если более свежая версия уже установлена и файлы не менялись.
+  before=$(sha256sum "$exe")
+  echo "Установлена программа Windows"
 fi
 wine "$exe" &
 job=$!
@@ -156,7 +167,7 @@ click 750 658
 wait_for_screen next 'p{505,470}.r<0.25 && p{505,470}.b<0.25 && p{360,36}.b<0.45'
 echo "Проверь снимки welcome.png, english.png, lesson.png, still.png, wider.png, restored.png и next.png в $work"
 if [[ -n ${WINDOWS_INSTALLER:-} ]]; then
-  # Устанавливаем тот же пакет поверх себя и сравниваем файл с закладкой.
+  # Обновляем приложение или повторно ставим тот же пакет и сверяем закладку.
   sleep 2
   progress=$(find "$WINEPREFIX/drive_c/users" -path '*/io.github.hioshan.rustybolt/progress.json' -print -quit)
   test -n "$progress"
@@ -165,6 +176,11 @@ if [[ -n ${WINDOWS_INSTALLER:-} ]]; then
   wine taskkill /IM rusty-bolt.exe /F
   wait "$job" || true
   timeout 60 wine "$WINDOWS_INSTALLER" /S /NS '/D=C:\RustyTest'
+  test -s "$exe"
+  if [[ -n ${PREVIOUS_WINDOWS_INSTALLER:-} && "$before" == "$(sha256sum "$exe")" ]]; then
+    echo "После обновления исполняемый файл остался прежним" >&2
+    exit 1
+  fi
   cmp "$work/before.json" "$progress"
   wine "$exe" &
   job=$!
@@ -176,5 +192,5 @@ if [[ -n ${WINDOWS_INSTALLER:-} ]]; then
   click 450 505
   sleep 5
   capture resume
-  echo "При повторной установке закладка сохранилась. Снимок resume.png"
+  echo "После установки закладка сохранилась. Снимок resume.png"
 fi
