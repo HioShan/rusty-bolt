@@ -1,0 +1,248 @@
+# Программы, вывод и ошибки проверяются настоящим rustc в cargo test.
+
+id = "s1-06-parameters"
+season = 1
+number = 6
+title = "Функция по вызову"
+idea = "Функция получает значения через параметры. При вызове аргументы передаются в том же порядке."
+status = "draft"
+
+[[source]]
+title = "The Rust Programming Language, глава 3.3 «How Functions Work» (на английском)"
+url = "https://doc.rust-lang.org/book/ch03-03-how-functions-work.html"
+
+[[screen]]
+kind = "hook"
+title = "Пять заказов — пять вывесок?"
+text = "Для каждого заказа я печатаю одинаковую подпись с разным номером. Если решу поменять подпись, придётся искать её по всему коду. Можно записать её один раз?"
+mood = "thinking"
+
+[[screen]]
+kind = "explain"
+title = "Дадим действию имя"
+text = "**Функция** (function) — именованный фрагмент кода, который можно вызвать. С одной ты уже знаком. Программа начинает работу с `main`. Рядом объявим функцию `label`, которая печатает этикетку."
+code = '''
+fn main() {
+    label();
+    label();
+}
+
+fn label() {
+    println!("Готово");
+}
+'''
+output = '''
+Готово
+Готово
+'''
+note = "Слово `fn` начинает объявление. Строка `label();` — **вызов** (call). Здесь два вызова, поэтому и этикеток две."
+
+[[screen]]
+kind = "explain"
+title = "Передадим номер"
+text = "В скобках после имени функции объявим **параметр** (parameter). Это переменная, которая получает значение при вызове. После двоеточия указываем её тип."
+code = '''
+fn main() {
+    label(17);
+    label(23);
+}
+
+fn label(id: i32) {
+    println!("Заказ {id}");
+}
+'''
+output = '''
+Заказ 17
+Заказ 23
+'''
+note = "Число, которое мы передаём при вызове, называют **аргументом** (argument). В первом вызове `id` получает 17, во втором — 23."
+
+[[screen]]
+kind = "explain"
+title = "Добавим готовность"
+text = "Параметры разделяются запятыми. Тип указываем для каждого. Аргументы передаём в том же порядке."
+code = '''
+fn main() {
+    show(12, true);
+}
+
+fn show(id: i32, ready: bool) {
+    println!("{id}: {ready}");
+}
+'''
+output = "12: true"
+note = "Первому параметру досталось число, второму — логическое значение."
+
+[[screen]]
+kind = "rubric"
+rubric = "questions"
+title = "Вопросы новичка"
+
+[[screen.say]]
+who = "novice"
+text = "Почему `label` написана ниже, а я уже могу её вызвать?"
+
+[[screen.say]]
+who = "rusty"
+text = "Обе функции объявлены в одном файле на одном уровне. Здесь ты можешь написать `label` и выше `main`."
+
+[[screen.say]]
+who = "novice"
+text = "А если я только объявлю `label`?"
+
+[[screen.say]]
+who = "rusty"
+text = "Сама по себе надпись не появится. Для печати вызови функцию."
+
+[[screen]]
+kind = "choice"
+label = "Что выведет программа"
+question = "Что появится на экране?"
+code = '''
+fn main() {
+    label(8);
+    label(3);
+}
+
+fn label(id: i32) {
+    println!("Заказ {id}");
+}
+'''
+output = '''
+Заказ 8
+Заказ 3
+'''
+explain = "Каждый вызов получает свой номер."
+
+[[screen.option]]
+text = "Заказ 8\nЗаказ 3"
+correct = true
+
+[[screen.option]]
+text = "Заказ 3\nЗаказ 8"
+why = "Посмотри, какой вызов в `main` стоит первым."
+
+[[screen.option]]
+text = "Заказ 8"
+why = "Внутри `main` два вызова."
+
+[[screen]]
+kind = "fill"
+question = "Вызови функцию для заказа 19."
+code = '''
+fn main() {
+    ___(19);
+}
+
+fn label(id: i32) {
+    println!("Заказ {id}");
+}
+'''
+options = ["label", "fn", "id"]
+answer = "label"
+output = "Заказ 19"
+hint = "Имя функции записано после `fn`."
+explain = "При вызове пишем имя функции, затем аргумент в скобках."
+
+[[screen]]
+kind = "choice"
+question = "Где объявлен параметр в записи `fn label(id: i32)`?"
+explain = "У параметра есть имя и тип."
+
+[[screen.option]]
+text = "id: i32"
+correct = true
+
+[[screen.option]]
+text = "label"
+why = "Это имя функции."
+
+[[screen.option]]
+text = "19"
+why = "Такой аргумент можно передать при вызове."
+
+[[screen]]
+kind = "fill"
+question = "Укажи тип параметра готовности."
+code = '''
+fn main() {
+    show(true);
+}
+
+fn show(ready: ___) {
+    println!("{ready}");
+}
+'''
+options = ["bool", "i32", "char"]
+answer = "bool"
+output = "true"
+hint = "Передано логическое значение."
+explain = "Для значений `true` и `false` нужен тип `bool`."
+
+[[screen]]
+kind = "spot"
+question = "В какой строке передан аргумент другого типа?"
+code = '''
+fn main() {
+    label(true);
+}
+
+fn label(id: i32) {
+    println!("Заказ {id}");
+}
+'''
+error = '''
+error[E0308]: mismatched types
+ --> main.rs:2:11
+  |
+2 |     label(true);
+  |     ----- ^^^^ expected `i32`, found `bool`
+  |     |
+  |     arguments to this function are incorrect
+  |
+note: function defined here
+ --> main.rs:5:4
+  |
+5 | fn label(id: i32) {
+  |    ^^^^^ -------
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0308`.
+'''
+line = 2
+hint = "Сравни тип параметра и то, что передано при вызове."
+explain = "У `id` тип `i32`. Попробуй передать целое число, например `label(5);`."
+
+[[screen]]
+kind = "write"
+question = "Внутри `main` после первого вызова добавь вызов той же функции с номером 9."
+start = '''
+fn main() {
+    label(4);
+}
+
+fn label(id: i32) {
+    println!("Заказ {id}");
+}
+'''
+answer = '''
+fn main() {
+    label(4);
+    label(9);
+}
+
+fn label(id: i32) {
+    println!("Заказ {id}");
+}
+'''
+output = '''
+Заказ 4
+Заказ 9
+'''
+hint = "Повтори строку вызова и измени аргумент."
+explain = "Теперь печатаются две этикетки. Объявление функции осталось одно."
+
+[[screen]]
+kind = "summary"
+fact = "Я бы тоже хотел вызывать уборку одной строчкой. Пока получается только вызвать пыль."

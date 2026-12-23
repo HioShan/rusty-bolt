@@ -1,0 +1,257 @@
+# Программы и ошибки проверяются настоящим rustc. В кадрах показаны состояния выбранной строки String.
+
+id = "s1-14-move"
+season = 1
+number = 14
+title = "Передать или скопировать?"
+idea = "При `let next = tag;` значение String перемещается. Для независимой копии строки используют `clone()`."
+status = "draft"
+
+[[source]]
+title = "The Rust Programming Language, глава 4.1 «What Is Ownership?» (на английском)"
+url = "https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html"
+
+[[screen]]
+kind = "hook"
+title = "Две полки, одна бирка"
+text = "Если у меня одна бирка и я передал её соседу, сколько бирок теперь лежит у меня? У переменных с текстом похожая история."
+mood = "thinking"
+
+[[screen]]
+kind = "explain"
+title = "Один текст меняет владельца"
+text = "У значения в каждый момент один владелец. Когда строка переходит от одной переменной к другой, это **перемещение** (move)."
+code = '''
+fn main() {
+    let tag = String::from("А");
+    let next = tag;
+    println!("{next}");
+}
+'''
+output = "А"
+note = "После передачи прежнее имя нельзя использовать для чтения этой строки. Сам текст в куче при таком перемещении не копируется."
+
+[[screen.frame]]
+line = 2
+source = "let tag = String::from(\"А\");"
+caption = "Строка принадлежит tag."
+owner = "tag"
+value = "А"
+
+[[screen.frame]]
+line = 3
+source = "let next = tag;"
+caption = "Теперь строкой владеет next. Второй строки не появилось."
+owner = "next"
+value = "А"
+moved = "tag"
+
+[[screen.frame]]
+line = 4
+source = "println!(\"{next}\");"
+caption = "Печатаем строку через нового владельца."
+owner = "next"
+value = "А"
+moved = "tag"
+
+[[screen.frame]]
+line = 5
+source = "}"
+caption = "Область видимости next закончилась. Строка освобождена один раз."
+
+[[screen]]
+kind = "explain"
+title = "Две независимые строки"
+text = "Если нужны обе бирки, вызови метод `clone()`. У строки String он создаёт отдельную копию текста."
+code = '''
+fn main() {
+    let tag = String::from("А");
+    let mut next = tag.clone();
+    next.push_str("-2");
+    println!("{tag} и {next}");
+}
+'''
+output = "А и А-2"
+note = "У копии свой владелец. Изменение копии не затронуло первую строку. Для длинного текста копирование может потребовать заметной работы."
+
+[[screen]]
+kind = "explain"
+title = "Почему с числом иначе?"
+text = "Некоторые типы поддерживают автоматическое копирование (Copy). Знакомый `i32` как раз такой. Его значение при присваивании копируется."
+code = '''
+fn main() {
+    let tag: i32 = 7;
+    let next = tag;
+    println!("{tag} и {next}");
+}
+'''
+output = "7 и 7"
+note = "Оба имени можно читать. У String такого автоматического копирования нет."
+
+[[screen]]
+kind = "rubric"
+rubric = "questions"
+title = "Вопросы новичка"
+
+[[screen.say]]
+who = "novice"
+text = "Значит, я всегда должен писать `clone()`?"
+
+[[screen.say]]
+who = "rusty"
+text = "Только если тебе действительно нужны две независимые строки. Когда старая больше не нужна, её можно передать."
+
+[[screen.say]]
+who = "novice"
+text = "А если я хочу просто показать текст другу?"
+
+[[screen.say]]
+who = "rusty"
+text = "Скоро разберём, как дать доступ к одной строке и сохранить её у себя."
+
+[[screen]]
+kind = "choice"
+label = "Что выведет программа"
+question = "Что появится на экране?"
+code = '''
+fn main() {
+    let tag: i32 = 3;
+    let next = tag;
+    println!("{tag} и {next}");
+}
+'''
+output = "3 и 3"
+explain = "Число i32 скопировано автоматически."
+
+[[screen.option]]
+text = "3 и 3"
+correct = true
+
+[[screen.option]]
+text = "3"
+why = "В команде печати есть два места для значений."
+
+[[screen.option]]
+text = "Ошибка"
+why = "Для i32 исходное имя остаётся доступным."
+
+[[screen]]
+kind = "choice"
+question = "Какая строка создаст отдельную копию String, если исходная строка лежит в tag?"
+explain = "Каждая из двух строк получит своего владельца."
+
+[[screen.option]]
+text = "let next = tag.clone();"
+correct = true
+
+[[screen.option]]
+text = "let next = tag;"
+why = "Так передают владение."
+
+[[screen.option]]
+text = "let mut next = tag;"
+why = "Слово mut разрешает изменение, но не делает копию."
+
+[[screen]]
+kind = "spot"
+question = "На какой строке программа читает строку через прежнего владельца?"
+code = '''
+fn main() {
+    let tag = String::from("А");
+    let next = tag;
+    println!("{next}");
+    println!("{tag}");
+}
+'''
+error = '''
+error[E0382]: borrow of moved value: `tag`
+ --> main.rs:5:16
+  |
+2 |     let tag = String::from("А");
+  |         --- move occurs because `tag` has type `String`, which does not implement the `Copy` trait
+3 |     let next = tag;
+  |                --- value moved here
+4 |     println!("{next}");
+5 |     println!("{tag}");
+  |                ^^^ value borrowed here after move
+  |
+help: consider cloning the value if the performance cost is acceptable
+  |
+3 |     let next = tag.clone();
+  |                   ++++++++
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0382`.
+'''
+line = 5
+hint = "Перемещение допустимо. Ищи использование tag после него."
+explain = "Печатай через next. Если нужны обе строки, создай копию до передачи."
+
+[[screen]]
+kind = "fill"
+question = "Сохрани исходную бирку, создав независимую копию."
+code = '''
+fn main() {
+    let tag = String::from("А");
+    let next = tag.___();
+    println!("{tag} и {next}");
+}
+'''
+options = ["clone", "from", "push_str"]
+answer = "clone"
+output = "А и А"
+hint = "Метод копирования вызывается без аргументов."
+explain = "Теперь обе переменные владеют отдельными строками."
+
+[[screen]]
+kind = "choice"
+label = "Что выведет программа"
+question = "Что появится на экране?"
+code = '''
+fn main() {
+    let tag = String::from("А");
+    let mut next = tag.clone();
+    next.push_str("Б");
+    println!("{tag} и {next}");
+}
+'''
+output = "А и АБ"
+explain = "Копия получила дополнительную букву. Первая строка не менялась."
+
+[[screen.option]]
+text = "А и АБ"
+correct = true
+
+[[screen.option]]
+text = "АБ и АБ"
+why = "Копия независима от первой строки."
+
+[[screen.option]]
+text = "А и Б"
+why = "Добавление текста не стирает прежнюю букву."
+
+[[screen]]
+kind = "write"
+question = "Вставь `.clone()` после tag во второй строке внутри main. Остальные строки оставь как есть."
+start = '''
+fn main() {
+    let tag = String::from("А");
+    let next = tag;
+    println!("{next}");
+}
+'''
+answer = '''
+fn main() {
+    let tag = String::from("А");
+    let next = tag.clone();
+    println!("{next}");
+}
+'''
+output = "А"
+hint = "Вызови метод до точки с запятой."
+explain = "Вывод тот же, зато исходный tag теперь можно использовать снова."
+
+[[screen]]
+kind = "summary"
+fact = "Копия бирки хороша, пока я не пытаюсь получить один заказ дважды."

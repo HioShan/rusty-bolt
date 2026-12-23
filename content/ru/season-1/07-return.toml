@@ -1,0 +1,251 @@
+# Программы, вывод и ошибки проверяются настоящим rustc в cargo test.
+
+id = "s1-07-return"
+season = 1
+number = 7
+title = "Как получить ответ от функции"
+idea = "После `->` указывают тип результата функции. Последнее выражение без точки с запятой даёт возвращаемое значение."
+status = "draft"
+
+[[source]]
+title = "The Rust Programming Language, глава 3.3 «How Functions Work» (на английском)"
+url = "https://doc.rust-lang.org/book/ch03-03-how-functions-work.html"
+
+[[screen]]
+kind = "hook"
+title = "Число нужно мне, а не табло"
+text = "Я умею напечатать стоимость заказа. Но как добавить к ней доставку, если цена только мелькнула на экране? Хочу получить число обратно в `main`."
+mood = "thinking"
+
+[[screen]]
+kind = "explain"
+title = "Действие и значение"
+text = "**Выражение** (expression) даёт значение. Например, `3 * 4` даёт 12. **Инструкция** (statement) выполняет действие. В строке `let cost = 3 * 4;` инструкция создаёт переменную, а выражение справа даёт её значение."
+code = '''
+fn main() {
+    let cost = 3 * 4;
+    println!("{cost}");
+}
+'''
+output = "12"
+note = "Сейчас вынесем вычисление в отдельную функцию."
+
+[[screen]]
+kind = "explain"
+title = "Стрелка показывает тип ответа"
+text = "**Возвращаемое значение** (return value) — результат, который получает вызывающий код. После стрелки `->` запишем его тип. Наша функция должна вернуть целое число."
+code = '''
+fn main() {
+    let cost = total(3, 4);
+    println!("{cost}");
+}
+
+fn total(count: i32, price: i32) -> i32 {
+    count * price
+}
+'''
+output = "12"
+note = "В конце `total` стоит выражение `count * price` без точки с запятой. Его значение возвращается в `main`. Уже там мы его печатаем."
+
+[[screen]]
+kind = "explain"
+title = "Теперь добавим доставку"
+text = "Вызов функции, которая возвращает число, можно использовать в вычислении. Здесь к заказу добавляется доставка стоимостью 5."
+code = '''
+fn main() {
+    let cost = total(3, 4) + 5;
+    println!("{cost}");
+}
+
+fn total(count: i32, price: i32) -> i32 {
+    count * price
+}
+'''
+output = "17"
+note = "Сначала получили 12, потом прибавили 5. Стоимость самой доставки функция `total` не знает."
+
+[[screen]]
+kind = "explain"
+title = "Лишняя точка с запятой"
+text = "Внутри функции можно выполнить несколько действий. Последнее выражение оставь без точки с запятой, чтобы получить его значение."
+code = '''
+fn main() {
+    let cost = total(2, 7);
+    println!("{cost}");
+}
+
+fn total(count: i32, price: i32) -> i32 {
+    let cost = count * price;
+    cost
+}
+'''
+output = "14"
+note = "После объявления `let cost` точка с запятой нужна. Если поставить её и после последнего `cost`, функция уже не вернёт обещанное число."
+
+[[screen]]
+kind = "rubric"
+rubric = "questions"
+title = "Вопросы новичка"
+
+[[screen.say]]
+who = "novice"
+text = "А если я просто напечатаю цену внутри `total`?"
+
+[[screen.say]]
+who = "rusty"
+text = "Печать выведет число на экран. Чтобы прибавить доставку в `main`, нужен результат вычисления."
+
+[[screen.say]]
+who = "novice"
+text = "Как увидеть, что функция обещает вернуть?"
+
+[[screen.say]]
+who = "rusty"
+text = "Загляни за стрелку после скобок с параметрами."
+
+[[screen]]
+kind = "choice"
+label = "Что выведет программа"
+question = "Что появится на экране?"
+code = '''
+fn main() {
+    let cost = total(2, 9);
+    println!("{cost}");
+}
+
+fn total(count: i32, price: i32) -> i32 {
+    count * price
+}
+'''
+output = "18"
+explain = "Количество умножается на цену."
+
+[[screen.option]]
+text = "18"
+correct = true
+
+[[screen.option]]
+text = "11"
+why = "Это сумма. В конце функции стоит умножение."
+
+[[screen.option]]
+text = "9"
+why = "Второй аргумент — цена одной штуки."
+
+[[screen]]
+kind = "choice"
+question = "Что означает `-> i32` после списка параметров?"
+explain = "После стрелки записан тип результата."
+
+[[screen.option]]
+text = "Функция возвращает целое число типа i32"
+correct = true
+
+[[screen.option]]
+text = "У функции один параметр"
+why = "Параметры перечислены внутри круглых скобок."
+
+[[screen.option]]
+text = "Функция обязательно печатает число"
+why = "Печать и возврат значения — разные действия."
+
+[[screen]]
+kind = "fill"
+question = "Укажи тип результата функции."
+code = '''
+fn main() {
+    let cost = total(4, 3);
+    println!("{cost}");
+}
+
+fn total(count: i32, price: i32) -> ___ {
+    count * price
+}
+'''
+options = ["i32", "bool", "char"]
+answer = "i32"
+output = "12"
+hint = "Функция умножает два целых числа типа `i32`."
+explain = "Результат здесь тоже целое число типа `i32`."
+
+[[screen]]
+kind = "fill"
+question = "Как завершить функцию, чтобы вернуть цену всего заказа?"
+code = '''
+fn main() {
+    let cost = total(3, 6);
+    println!("{cost}");
+}
+
+fn total(count: i32, price: i32) -> i32 {
+    ___
+}
+'''
+options = ["count * price", "count * price;", "count + price"]
+answer = "count * price"
+output = "18"
+hint = "Нужно произведение без точки с запятой."
+explain = "Последнее выражение задаёт результат функции."
+
+[[screen]]
+kind = "spot"
+question = "На какой строке компилятор отметил несовпадение с обещанным типом результата?"
+code = '''
+fn main() {
+    let cost = total(3, 4);
+    println!("{cost}");
+}
+
+fn total(count: i32, price: i32) -> i32 {
+    count * price;
+}
+'''
+error = '''
+error[E0308]: mismatched types
+ --> main.rs:6:37
+  |
+6 | fn total(count: i32, price: i32) -> i32 {
+  |    -----                            ^^^ expected `i32`, found `()`
+  |    |
+  |    implicitly returns `()` as its body has no tail or `return` expression
+7 |     count * price;
+  |                  - help: remove this semicolon to return this value
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0308`.
+'''
+line = 6
+hint = "Посмотри, где записан ожидаемый тип после стрелки."
+explain = "Компилятор отметил обещанный тип `i32`. Чтобы вернуть число, убери точку с запятой после умножения."
+
+[[screen]]
+kind = "write"
+question = "К результату вызова `total(2, 6)` прибавь 3 за доставку. Вставь ` + 3` сразу после вызова."
+start = '''
+fn main() {
+    let cost = total(2, 6);
+    println!("{cost}");
+}
+
+fn total(count: i32, price: i32) -> i32 {
+    count * price
+}
+'''
+answer = '''
+fn main() {
+    let cost = total(2, 6) + 3;
+    println!("{cost}");
+}
+
+fn total(count: i32, price: i32) -> i32 {
+    count * price
+}
+'''
+output = "15"
+hint = "Измени только первую строку внутри `main`."
+explain = "Функция вернула 12. После прибавления доставки получилось 15."
+
+[[screen]]
+kind = "summary"
+fact = "Когда мне возвращают болты, я кладу их в ящик. Когда функция возвращает число, его можно положить в переменную."

@@ -1,0 +1,293 @@
+# Вывод программ и сообщения об ошибках проверяет rustc при запуске cargo test.
+
+id = "s1-10-loop"
+season = 1
+number = 10
+title = "Повторяем до сигнала"
+idea = "Цикл `loop` повторяет блок. Команда `break` прерывает цикл и передаёт управление коду после него."
+status = "draft"
+
+[[source]]
+title = "The Rust Programming Language, глава 3.5 «Control Flow» (на английском)"
+url = "https://doc.rust-lang.org/book/ch03-05-control-flow.html"
+
+[[screen]]
+kind = "hook"
+title = "Сколько раз копировать строку?"
+text = "В коробку помещается три детали. Хочу печатать номер каждой, а в конце сказать «Готово». Что будет, если завтра коробку заменят на большую?"
+mood = "thinking"
+
+[[screen]]
+kind = "explain"
+title = "Один круг"
+text = "**Цикл** (loop) повторяет блок кода. Слово `loop` запускает повторение, а `break` сразу выходит из цикла."
+code = '''
+fn main() {
+    loop {
+        println!("Деталь");
+        break;
+    }
+    println!("Готово");
+}
+'''
+output = '''
+Деталь
+Готово
+'''
+note = "Выход здесь без условия. Поэтому блок выполнился ровно один раз. После него программа продолжила работу."
+
+[[screen]]
+kind = "explain"
+title = "Добавим счётчик"
+text = "Один проход цикла называют **итерацией** (iteration). Перед циклом создадим изменяемую переменную `packed`. На каждой итерации будем прибавлять единицу."
+code = '''
+fn main() {
+    let mut packed = 0;
+    loop {
+        packed = packed + 1;
+        println!("{packed}");
+        if packed == 3 {
+            break;
+        }
+    }
+    println!("Готово");
+}
+'''
+output = '''
+1
+2
+3
+Готово
+'''
+note = "Когда счётчик стал равен трём, выполнился `break`. Тройку успели напечатать, потому что печать стоит выше проверки."
+
+[[screen]]
+kind = "explain"
+title = "Переставим проверку"
+text = "Теперь проверим счётчик сразу после увеличения, ещё до печати."
+code = '''
+fn main() {
+    let mut packed = 0;
+    loop {
+        packed = packed + 1;
+        if packed == 3 {
+            break;
+        }
+        println!("{packed}");
+    }
+}
+'''
+output = '''
+1
+2
+'''
+note = "Когда счётчик стал равен трём, цикл закончился. Строка печати на этом проходе уже не выполнилась."
+
+[[screen]]
+kind = "rubric"
+rubric = "questions"
+title = "Вопросы новичка"
+
+[[screen.say]]
+who = "novice"
+text = "А если забыть изменить счётчик?"
+
+[[screen.say]]
+who = "rusty"
+text = "Если он так и останется нулём, проверка на тройку никогда не сработает. Получится бесконечный цикл."
+
+[[screen.say]]
+who = "novice"
+text = "Как понять это заранее?"
+
+[[screen.say]]
+who = "rusty"
+text = "Запиши значение после первого прохода. Потом после второго. Приближаешься к условию выхода?"
+
+[[screen]]
+kind = "choice"
+label = "Что выведет программа"
+question = "Что появится на экране?"
+code = '''
+fn main() {
+    let mut packed = 0;
+    loop {
+        packed = packed + 1;
+        println!("{packed}");
+        if packed == 2 {
+            break;
+        }
+    }
+    println!("Готово");
+}
+'''
+output = '''
+1
+2
+Готово
+'''
+explain = "Сначала печатаем номер, затем проверяем выход."
+
+[[screen.option]]
+text = "1\n2\nГотово"
+correct = true
+
+[[screen.option]]
+text = "1\nГотово"
+why = "Проверка стоит после печати двойки."
+
+[[screen.option]]
+text = "1\n2"
+why = "После цикла остаётся ещё одна команда."
+
+[[screen]]
+kind = "fill"
+question = "При заполнении коробки выйди из цикла."
+code = '''
+fn main() {
+    let mut packed = 0;
+    loop {
+        packed = packed + 1;
+        println!("{packed}");
+        if packed == 2 {
+            ___;
+        }
+    }
+    println!("Готово");
+}
+'''
+options = ["break", "loop", "if"]
+answer = "break"
+output = '''
+1
+2
+Готово
+'''
+hint = "Нужна команда выхода."
+explain = "Команда `break` завершает цикл."
+
+[[screen]]
+kind = "choice"
+question = "Почему счётчик `packed` объявлен до `loop`?"
+explain = "Каждый проход продолжает счёт с прошлого значения."
+
+[[screen.option]]
+text = "Его начальное значение задаётся один раз"
+correct = true
+
+[[screen.option]]
+text = "Чтобы после каждой детали начинать заново"
+why = "Тогда мы бы не дошли до трёх."
+
+[[screen.option]]
+text = "Потому что внутри цикла нельзя объявлять переменные"
+why = "Объявлять их можно. Нам важно сохранить результат между проходами."
+
+[[screen]]
+kind = "fill"
+question = "Разреши менять значение счётчика."
+code = '''
+fn main() {
+    let ___ packed = 0;
+    loop {
+        packed = packed + 1;
+        println!("{packed}");
+        if packed == 3 {
+            break;
+        }
+    }
+    println!("Готово");
+}
+'''
+options = ["mut", "fn", "if"]
+answer = "mut"
+output = '''
+1
+2
+3
+Готово
+'''
+hint = "Вспомни урок об изменяемой переменной."
+explain = "Слово `mut` разрешает присваивать счётчику новое значение."
+
+[[screen]]
+kind = "spot"
+question = "На какой строке происходит запрещённое присваивание?"
+code = '''
+fn main() {
+    let packed = 0;
+    loop {
+        packed = packed + 1;
+        println!("{packed}");
+        if packed == 2 {
+            break;
+        }
+    }
+    println!("Готово");
+}
+'''
+error = '''
+error[E0384]: cannot assign twice to immutable variable `packed`
+ --> main.rs:4:9
+  |
+2 |     let packed = 0;
+  |         ------ first assignment to `packed`
+3 |     loop {
+4 |         packed = packed + 1;
+  |         ^^^^^^^^^^^^^^^^^^^ cannot assign twice to immutable variable
+  |
+help: consider making this binding mutable
+  |
+2 |     let mut packed = 0;
+  |         +++
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0384`.
+'''
+line = 4
+hint = "Объявление допустимо. Найди попытку изменить значение."
+explain = "Верни `mut` в объявление перед циклом."
+
+[[screen]]
+kind = "write"
+question = "Коробка теперь вмещает четыре детали. Замени только число в проверке выхода."
+start = '''
+fn main() {
+    let mut packed = 0;
+    loop {
+        packed = packed + 1;
+        println!("{packed}");
+        if packed == 3 {
+            break;
+        }
+    }
+    println!("Готово");
+}
+'''
+answer = '''
+fn main() {
+    let mut packed = 0;
+    loop {
+        packed = packed + 1;
+        println!("{packed}");
+        if packed == 4 {
+            break;
+        }
+    }
+    println!("Готово");
+}
+'''
+output = '''
+1
+2
+3
+4
+Готово
+'''
+hint = "Измени число после `==`."
+explain = "Печать четвёрки происходит перед выходом из цикла."
+
+[[screen]]
+kind = "summary"
+fact = "Я бы с удовольствием повторял обед в цикле, но пустая тарелка каждый раз напоминает про break."

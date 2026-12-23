@@ -1,0 +1,155 @@
+# Вывод терминала записан в Linux. Команды проверены в отдельной папке.
+
+id = "s1-02-cargo-project"
+season = 1
+number = 2
+title = "Первая папка Cargo"
+idea = "Команда `cargo new` создаёт проект. В `Cargo.toml` лежат настройки, а в `src/main.rs` — код программы."
+status = "draft"
+
+[[source]]
+title = "The Rust Programming Language, глава 1.2 «Hello, World!» (на английском)"
+url = "https://doc.rust-lang.org/book/ch01-02-hello-world.html"
+
+[[source]]
+title = "The Rust Programming Language, глава 1.3 «Hello, Cargo!» (на английском)"
+url = "https://doc.rust-lang.org/book/ch01-03-hello-cargo.html"
+
+[[screen]]
+kind = "hook"
+title = "Два файла с именем проекта"
+text = "Хочу открыть мастерскую и повесить вывеску «Мастерская открыта». Cargo уже разложил файлы по папкам. В какой из них писать программу?"
+mood = "thinking"
+
+[[screen]]
+kind = "explain"
+title = "Создадим мастерскую"
+text = "В терминале открой папку, где будешь хранить проекты. Выбери место, в котором ещё нет папки `bolt_lab`. Выполни команду `cargo new bolt_lab`."
+note = "Здесь `new` значит «создать», а `bolt_lab` — имя нового проекта. Cargo создаст одноимённую папку."
+
+[[screen]]
+kind = "explain"
+title = "Зайдём внутрь"
+text = '''
+В этом же терминале набери `cd bolt_lab`. Команда `cd` меняет текущую папку.
+
+Внутри проекта нас пока интересуют две вещи. Файл `Cargo.toml` и папка `src` с файлом `main.rs`.
+'''
+step = [{"title" = "bolt_lab", "text" = "Папка проекта"}, {"title" = "src", "text" = "Папка с кодом"}, {"title" = "main.rs", "text" = "Программа"}]
+
+[[screen]]
+kind = "explain"
+title = "Где живут настройки"
+text = "Файл `Cargo.toml` называют **манифестом** (manifest). В нём Cargo читает сведения о проекте. Например, в строке с `name` записано имя проекта."
+terminal = '''
+$ cat Cargo.toml
+[package]
+name = "bolt_lab"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+'''
+note = "Так выглядит файл в моём терминале Linux. Команда `cat` показывает содержимое файла. Остальные строки пока можно оставить как есть."
+
+[[screen]]
+kind = "explain"
+title = "Где живёт вывеска"
+text = "Открой в текстовом редакторе файл `src/main.rs`. Так записан путь к `main.rs` внутри папки `src`. Замени содержимое файла этим примером и сохрани его."
+code = '''
+fn main() {
+    println!("Мастерская открыта");
+}
+'''
+output = "Мастерская открыта"
+note = "Это вывод после запуска. Само сохранение файла ничего не печатает. В следующем уроке запустим проект через Cargo."
+
+[[screen]]
+kind = "rubric"
+rubric = "questions"
+title = "Вопросы новичка"
+
+[[screen.say]]
+who = "novice"
+text = "А почему нельзя просто оставить main.rs рядом с Cargo.toml?"
+
+[[screen.say]]
+who = "rusty"
+text = "В проекте, который мы создали, Cargo ищет код программы в папке `src`. Оставь его там."
+
+[[screen.say]]
+who = "novice"
+text = "А вывеску я могу поменять?"
+
+[[screen.say]]
+who = "rusty"
+text = "Да! Измени текст в кавычках у `println!` и сохрани файл."
+
+[[screen]]
+kind = "fill"
+commands = true
+question = "Создай проект с именем `bolt_lab`."
+code = "cargo ___ bolt_lab"
+options = ["new", "cd", "--version"]
+answer = "new"
+hint = "Нужно слово «новый» по-английски."
+explain = "Команда `cargo new bolt_lab` создаёт новую папку проекта."
+
+[[screen]]
+kind = "order"
+label = "Собери команды"
+commands = true
+question = "Сначала создай проект, потом перейди в его папку."
+lines = ["cargo new bolt_lab", "cd bolt_lab"]
+hint = "Папка появится после создания проекта."
+explain = "Команда `cd` переносит тебя в уже созданную папку."
+
+[[screen]]
+kind = "choice"
+question = "В каком файле нового проекта искать его имя и настройки?"
+explain = "Манифест лежит в самой папке проекта."
+
+[[screen.option]]
+text = "Cargo.toml"
+correct = true
+
+[[screen.option]]
+text = "src/main.rs"
+why = "Там лежит код программы."
+
+[[screen.option]]
+text = "src"
+why = "Это имя папки с кодом."
+
+[[screen]]
+kind = "choice"
+question = "Где заменить текст вывески внутри `println!`?"
+explain = "В этой программе команда печати находится в файле `src/main.rs`."
+
+[[screen.option]]
+text = "src/main.rs"
+correct = true
+
+[[screen.option]]
+text = "Cargo.toml"
+why = "В манифесте хранятся настройки."
+
+[[screen.option]]
+text = "bolt_lab/main.rs рядом с Cargo.toml"
+why = "Между папкой проекта и файлом программы пропущена папка `src`."
+
+[[screen]]
+kind = "write"
+question = "Напиши содержимое `src/main.rs`. Программа должна напечатать `Сегодня открыто`."
+answer = '''
+fn main() {
+    println!("Сегодня открыто");
+}
+'''
+output = "Сегодня открыто"
+hint = "Внутри рамки `fn main() { }` поставь `println!` с текстом в двойных кавычках."
+explain = "Код в файле проекта выглядит так же, как в знакомой программе из сезона 0."
+
+[[screen]]
+kind = "summary"
+fact = "В моей мастерской теперь есть манифест. Осталось найти, куда я положил ключи."

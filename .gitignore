@@ -1,0 +1,42 @@
+# Результаты сборки Rust
+target/
+
+# Веб-интерфейс: скачанные библиотеки и результаты сборки
+node_modules/
+dist/
+/build
+/.svelte-kit
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*
+
+# Готовые установочные файлы — они выкладываются в релизы, а не в репозиторий
+*.apk
+*.aab
+*.AppImage
+*.exe
+*.msi
+
+# Ключи подписи и секреты — никогда не должны попасть в репозиторий
+*.jks
+*.keystore
+*.key
+*.pem
+*.p12
+*.pass
+*.pfx
+*.der
+*.apk.idsig
+keystore.properties
+.env
+.env.*
+!.env.example
+
+# Личные настройки редакторов
+.idea/
+.vscode/
+
+# Временные файлы
+*.log
+*.tmp
+*~
+Thumbs.db

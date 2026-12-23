@@ -1,0 +1,154 @@
+# Вывод терминала записан в Linux. Команды проверены в отдельной папке.
+
+id = "s1-03-cargo-run"
+season = 1
+number = 3
+title = "Проверить, собрать или запустить?"
+idea = "Команда `cargo check` проверяет код, `cargo build` собирает программу, а `cargo run` собирает при необходимости и запускает."
+status = "draft"
+
+[[source]]
+title = "The Rust Programming Language, глава 1.3 «Hello, Cargo!» (на английском)"
+url = "https://doc.rust-lang.org/book/ch01-03-hello-cargo.html"
+
+[[screen]]
+kind = "hook"
+title = "Куда делась вывеска?"
+text = "Я написал `cargo build`. Сборка прошла успешно. Но где же «Мастерская открыта»?"
+mood = "thinking"
+
+[[screen]]
+kind = "explain"
+title = "Начнём с сохранённого файла"
+text = "Открой терминал в папке `bolt_lab`, рядом с `Cargo.toml`. Пусть в `src/main.rs` снова будет такой текст."
+code = '''
+fn main() {
+    println!("Мастерская открыта");
+}
+'''
+output = "Мастерская открыта"
+note = "Вот что мы хотим увидеть после запуска. Попробуем три команды."
+
+[[screen]]
+kind = "explain"
+title = "Проверить · cargo check"
+text = "Набери `cargo check`. Cargo проверит код без создания исполняемого файла — того самого файла, который можно запустить."
+note = "Такая проверка часто быстрее полной сборки. Удобно, когда ты ещё пишешь программу."
+
+[[screen]]
+kind = "explain"
+title = "Собрать · cargo build"
+text = "Теперь выполни `cargo build`. При успешной сборке у проекта появится готовая программа. В нашем примере Linux она лежит в `target/debug/bolt_lab`."
+note = "Команда останавливается после сборки. Вот почему я не увидел вывеску!"
+
+[[screen]]
+kind = "explain"
+title = "Запустить · cargo run"
+text = "Набери `cargo run`. Если код изменился, Cargo сначала соберёт программу. Затем запустит её."
+terminal = '''
+$ cargo run
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running `target/debug/bolt_lab`
+Мастерская открыта
+'''
+note = "Сверху сообщения Cargo. Последнюю строку напечатала наша программа."
+
+[[screen]]
+kind = "rubric"
+rubric = "questions"
+title = "Вопросы новичка"
+
+[[screen.say]]
+who = "novice"
+text = "Мне каждый раз вводить все три команды?"
+
+[[screen.say]]
+who = "rusty"
+text = "Нет. Если хочешь увидеть результат, достаточно `cargo run`."
+
+[[screen.say]]
+who = "novice"
+text = "А если я хочу просто проверить правку?"
+
+[[screen.say]]
+who = "rusty"
+text = "Тогда начни с `cargo check`."
+
+[[screen]]
+kind = "fill"
+commands = true
+question = "Проверь код без создания исполняемого файла."
+code = "cargo ___"
+options = ["check", "build", "run"]
+answer = "check"
+hint = "Нужно английское слово «проверить»."
+explain = "Для быстрой проверки есть `cargo check`."
+
+[[screen]]
+kind = "choice"
+question = "Нужна готовая программа, но запускать её пока рано. Что выбрать?"
+explain = "Сборка создаёт исполняемый файл."
+
+[[screen.option]]
+text = "cargo build"
+correct = true
+
+[[screen.option]]
+text = "cargo run"
+why = "После сборки эта команда запустит программу."
+
+[[screen.option]]
+text = "cargo check"
+why = "Проверка пропускает создание исполняемого файла."
+
+[[screen]]
+kind = "fill"
+commands = true
+question = "Поменял текст вывески и сохранил файл. Как сразу увидеть результат?"
+code = "cargo ___"
+options = ["run", "new", "check"]
+answer = "run"
+hint = "Нужно запустить программу."
+explain = "Команда `cargo run` сама выполнит необходимую сборку."
+
+[[screen]]
+kind = "order"
+label = "Собери команды"
+commands = true
+question = "Зайди в уже созданную папку, проверь код, а затем запусти программу."
+lines = ["cd bolt_lab", "cargo check", "cargo run"]
+hint = "Сначала перейди в папку проекта."
+explain = "Проверка здесь нужна по условию. Для одного запуска в папке проекта хватит `cargo run`."
+
+[[screen]]
+kind = "choice"
+question = "После успешной команды `cargo build` не видно текста из `println!`. Почему?"
+explain = "Напечатать текст сможет сама программа при запуске."
+
+[[screen.option]]
+text = "Сборка закончилась, а программу ещё не запускали"
+correct = true
+
+[[screen.option]]
+text = "Нужно ещё раз создать проект"
+why = "Проект уже есть, и сборка прошла успешно."
+
+[[screen.option]]
+text = "Текст надо перенести в Cargo.toml"
+why = "Команда печати должна остаться в коде программы."
+
+[[screen]]
+kind = "write"
+question = "Мастерская закрывается. Напиши программу, которая печатает `До завтра!`."
+answer = '''
+fn main() {
+    println!("До завтра!");
+}
+'''
+output = "До завтра!"
+hint = "Вспомни скобки и восклицательный знак у `println!`."
+explain = "В проекте Cargo этот код можно сохранить в `src/main.rs` и запустить командой `cargo run`."
+
+[[screen]]
+kind = "summary"
+fact = "Три команды не образуют обязательный ритуал. Я проверяю код по ходу работы, а запускаю, когда хочется увидеть результат."

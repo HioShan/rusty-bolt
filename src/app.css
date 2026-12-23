@@ -1,0 +1,298 @@
+/* Общие цвета, шрифты и размеры приложения: белый, чёрный и ржаво-оранжевый акцент.
+   Этот файл подключается один раз в src/routes/+layout.svelte и действует на все экраны. */
+
+/* Шрифты, вложенные в приложение. Правило @import обязано стоять в файле первым. */
+@import "./lib/fonts.css";
+
+/* Сколько места по краям экрана занято системой: полоса с часами, кнопки
+   навигации, вырез камеры. Экраны отступают от краёв на эти величины.
+   На компьютере здесь нули. На Android точные числа подставляет src/app.html. */
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  /* Высота клавиатуры телефона, пока она открыта. Экран ужимается на эту
+     величину, чтобы кнопки внизу не прятались под клавиатурой. */
+  --keyboard-height: 0px;
+}
+
+/* Светлая тема. Она же действует, пока тема не выбрана. */
+:root,
+[data-theme="light"] {
+  /* Подсказка системе: полосы прокрутки и поля ввода тоже должны быть светлыми. */
+  color-scheme: light;
+
+  --bg: #ffffff;
+  --panel: #f5f5f3;
+  --line: #e4e4e0;
+  --text: #141414;
+  --muted: #6b6b6b;
+  --accent: #c4511c;
+  --accent-dark: #8f3a13;
+  --accent-soft: #fbeee6;
+  /* Цвет текста на оранжевой кнопке. */
+  --on-accent: #ffffff;
+
+  /* Цвета кода в уроках. Ключевые слова — оранжевые, текст в кавычках — стальной,
+     как сам Rusty. Других цветов в приложении нет. */
+  --code-keyword: #b5460f;
+  --code-macro: #8f3a13;
+  --code-string: #4a6076;
+  --code-comment: #85857f;
+
+  /* «Экран», на котором показан вывод программы. Он тёмный в обеих темах. */
+  --term-bg: #17191c;
+  --term-line: #17191c;
+  --term-text: #eef1f4;
+  --term-muted: #93a0ae;
+
+  /* Тень под Rusty: цвет, плотность и яркость пятна света на «полу».
+     На белом фоне хватает лёгкой серой тени, пятно света не нужно. */
+  --shadow-color: #141414;
+  --shadow-strength: 0.13;
+  --floor-light: 0;
+}
+
+/* Тёмная тема. Какая тема включена, записано в атрибуте data-theme у страницы:
+   его ставит маленький скрипт в src/app.html, а меняет src/lib/settings.svelte.ts.
+   Тот же атрибут можно повесить на любой блок, чтобы показать обе темы рядом. */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #141414;
+  --panel: #1d1d1d;
+  --line: #303030;
+  --text: #f4f4f4;
+  --muted: #a0a0a0;
+  --accent: #e0672c;
+  --accent-dark: #a8481b;
+  --accent-soft: #2e1f17;
+  --on-accent: #1b100a;
+  --code-keyword: #ee7a3d;
+  --code-macro: #f3a676;
+  --code-string: #a3b6c8;
+  --code-comment: #7d7d7d;
+  --term-bg: #0c0d0e;
+  --term-line: #303030;
+
+  /* На тёмном фоне серую тень не видно. Поэтому под Rusty лежит слабое пятно
+     света, а сама тень — чёрная и плотная: на светлом пятне она заметна. */
+  --shadow-color: #000000;
+  --shadow-strength: 0.72;
+  --floor-light: 0.11;
+}
+
+:root,
+[data-theme] {
+  color: var(--text);
+  background-color: var(--bg);
+}
+
+/* --- Шрифты и размеры ------------------------------------------------------
+
+   Почти все размеры в приложении записаны в единицах rem: 1rem — это размер
+   шрифта всей страницы, заданный ниже. Стоит его поменять, и вместе с буквами
+   пропорционально меняются кнопки, отступы, боковая панель и сам Rusty.
+
+   Размер складывается из двух множителей:
+     --fluid      подстраивается под окно: на телефоне и в небольшом окне это
+                  16 пикселей, в окне на весь экран — больше, до 26. Считается
+                  и от ширины окна, и от высоты, берётся меньшее: так в низком
+                  и широком окне всё по-прежнему помещается;
+     --zoom задаёт масштаб интерфейса. Размер текста уроков меняется отдельно. */
+:root {
+  --fluid: clamp(16px, min(1.1vw + 1px, 2vh + 0.5px), 26px);
+  --text-scale: 1;
+  /* Размер кода считается от размера текста. */
+  --code-scale: 1;
+
+  --font-text: system-ui, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  /* Шрифт для кода: все буквы одной ширины, поэтому отступы в коде стоят ровно. */
+  /* Здесь только шрифты самой системы. Шрифты, вложенные в приложение, включаются
+     в настройках — иначе «Системный» и «JetBrains Mono» выглядели бы одинаково. */
+  --mono: ui-monospace, Consolas, "DejaVu Sans Mono", "Noto Sans Mono", "Liberation Mono",
+    monospace;
+
+  font-family: var(--font-text);
+  font-size: clamp(12px, calc(var(--fluid) * var(--zoom, 1)), max(16px, min(4.5vw, 3.6vh)));
+  line-height: 1.5;
+}
+
+/* Что выбрано в настройках, записано в атрибутах страницы: их ставит
+   src/lib/settings.svelte.ts. Вложенные шрифты описаны в src/lib/fonts.css.
+   После вложенного шрифта всегда стоит запасной: им рисуются редкие значки,
+   которых во вложенном нет. */
+[data-text-size="small"] {
+  --text-scale: 0.9;
+}
+[data-text-size="large"] {
+  --text-scale: 1.15;
+}
+
+[data-font="round"] {
+  --font-text: "Nunito", system-ui, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+}
+[data-font="serif"] {
+  --font-text: "Literata", Georgia, "Noto Serif", "DejaVu Serif", serif;
+}
+
+[data-code-font="jetbrains"] {
+  --mono: "JetBrains Mono", ui-monospace, "DejaVu Sans Mono", "Noto Sans Mono", monospace;
+}
+[data-code-font="fira"] {
+  --mono: "Fira Code", ui-monospace, "DejaVu Sans Mono", "Noto Sans Mono", monospace;
+}
+
+[data-code-size="small"] {
+  --code-scale: 0.88;
+}
+[data-code-size="large"] {
+  --code-scale: 1.15;
+}
+
+/* Код, вывод программ и сообщения компилятора.
+   Некоторые шрифты для кода умеют сливать пары значков в один: например, из «->»
+   делают стрелку. Здесь это выключено: ученик должен видеть ровно те значки,
+   которые надо набирать на клавиатуре. */
+code,
+pre,
+.mono {
+  font-family: var(--mono);
+  font-variant-ligatures: none;
+}
+
+/* На телефоне приложение занимает весь экран, включая места под системными
+   панелями: строкой с часами сверху и полоской жестов снизу. Отступы ниже
+   не дают содержимому под них заезжать. На компьютере эти отступы равны нулю. */
+body {
+  margin: 0;
+  box-sizing: border-box;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: var(--safe-top) var(--safe-right) calc(var(--safe-bottom) + var(--keyboard-height))
+    var(--safe-left);
+}
+
+/* --- Общие части экранов ---------------------------------------------------
+
+   Эти классы используют сразу несколько экранов, поэтому они описаны здесь,
+   а не в файле одного экрана. */
+
+/* Главная кнопка экрана: оранжевая. */
+.main-button {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  box-sizing: border-box;
+  min-height: 3.25rem;
+  padding: 0.625rem 1.5rem;
+  border: none;
+  border-radius: 0.875rem;
+  background-color: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 140ms,
+    transform 80ms;
+}
+
+.main-button:active:not(:disabled) {
+  background-color: var(--accent-dark);
+  transform: scale(0.985);
+}
+
+/* Пока нажимать нечего, кнопка серая. */
+.main-button:disabled {
+  background-color: var(--line);
+  color: var(--muted);
+  cursor: default;
+}
+
+/* Вторая по важности кнопка: с рамкой, но без заливки. */
+.second-button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 3.25rem;
+  padding: 0.625rem 1.25rem;
+  border: 1.5px solid var(--line);
+  border-radius: 0.875rem;
+  background-color: var(--bg);
+  color: var(--muted);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    border-color 140ms,
+    color 140ms;
+}
+
+.second-button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+/* Только для мыши. На телефоне «наведение» залипает после нажатия. */
+@media (hover: hover) {
+  .main-button:hover:not(:disabled) {
+    background-color: var(--accent-dark);
+  }
+  .second-button:hover:not(:disabled) {
+    border-color: var(--muted);
+    color: var(--text);
+  }
+}
+
+/* Мелкая оранжевая надпись над заголовком: вид упражнения, номер урока. */
+.eyebrow {
+  margin: 0;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+/* Значки, нарисованные линиями. */
+.line-icon {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Части приложения проявляются по очереди, когда уходит заставка.
+   Класс shown рамка приложения (src/routes/+layout.svelte) получает в этот момент.
+   Число --i задаёт очередь: чем оно больше, тем позже появляется часть. */
+.reveal {
+  transition:
+    opacity 420ms ease,
+    transform 420ms ease;
+  transition-delay: calc(var(--i, 0) * 80ms + 120ms);
+}
+
+.app:not(.shown) .reveal {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: none;
+}
+
+/* «Меньше движения»: всё появляется сразу, без проявления и переездов. */
+[data-calm="yes"] .reveal {
+  transition: none;
+}

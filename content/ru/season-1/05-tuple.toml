@@ -1,0 +1,200 @@
+# Программы, вывод и ошибки проверяются настоящим rustc в cargo test.
+
+id = "s1-05-tuple"
+season = 1
+number = 5
+title = "Две детали в одной записи"
+idea = "Кортеж объединяет несколько значений. У каждого места свой тип и номер, начиная с нуля."
+status = "draft"
+
+[[source]]
+title = "The Rust Programming Language, глава 3.2 «Data Types» (на английском)"
+url = "https://doc.rust-lang.org/book/ch03-02-data-types.html"
+
+[[screen]]
+kind = "hook"
+title = "Заказ № 42 уже готов?"
+text = "У заказа есть номер и отметка о готовности. Хочу держать их вместе, чтобы случайно не выдать чужую коробку."
+mood = "thinking"
+
+[[screen]]
+kind = "explain"
+title = "Собираем пару"
+text = "**Кортеж** (tuple) объединяет несколько значений. Перечисли их в круглых скобках через запятую. В нашей паре первым идёт номер, вторым — готовность."
+code = '''
+fn main() {
+    let order = (42, true);
+    let (number, ready) = order;
+    println!("{number}: {ready}");
+}
+'''
+output = "42: true"
+note = "Запись `let (number, ready) = order;` разбирает пару по порядку. Такой разбор называют **деструктуризацией** (destructuring)."
+
+[[screen]]
+kind = "explain"
+title = "Нужен только номер"
+text = "У каждого места есть порядковый номер — **индекс** (index). У первого места индекс ноль. После имени кортежа поставь точку и индекс."
+code = '''
+fn main() {
+    let order = (42, true);
+    let number = order.0;
+    println!("{number}");
+}
+'''
+output = "42"
+note = "Запись `order.0` даёт номер заказа. Запись `order.1` дала бы отметку готовности."
+
+[[screen]]
+kind = "explain"
+title = "Типы тоже идут по порядку"
+text = "Укажем тип пары явно. Запись `(i32, bool)` означает, что на первом месте целое число, на втором — логическое значение."
+code = '''
+fn main() {
+    let order: (i32, bool) = (18, false);
+    let ready = order.1;
+    println!("{ready}");
+}
+'''
+output = "false"
+note = "Длина кортежа фиксирована. У нашей пары ровно два места."
+
+[[screen]]
+kind = "rubric"
+rubric = "questions"
+title = "Вопросы новичка"
+
+[[screen.say]]
+who = "novice"
+text = "У кортежа всегда два места?"
+
+[[screen.say]]
+who = "rusty"
+text = "Можно и три. У тройки индексы `0`, `1` и `2`."
+
+[[screen.say]]
+who = "novice"
+text = "А у пары с индексом `2` что лежит?"
+
+[[screen.say]]
+who = "rusty"
+text = "У пары такого места нет. Компилятор подскажет, если туда обратиться."
+
+[[screen]]
+kind = "choice"
+label = "Что выведет программа"
+question = "Что появится на экране?"
+code = '''
+fn main() {
+    let item = (7, 12);
+    let price = item.1;
+    println!("{price}");
+}
+'''
+output = "12"
+explain = "Индекс 1 указывает на второе значение."
+
+[[screen.option]]
+text = "12"
+correct = true
+
+[[screen.option]]
+text = "7"
+why = "У семёрки индекс 0."
+
+[[screen.option]]
+text = "1"
+why = "Индекс выбирает место. Печатается значение оттуда."
+
+[[screen]]
+kind = "choice"
+question = "Какой тип подходит для пары `(25, true)`?"
+explain = "Сначала идёт целое число, потом логическое значение."
+
+[[screen.option]]
+text = "(i32, bool)"
+correct = true
+
+[[screen.option]]
+text = "(bool, i32)"
+why = "Порядок типов перевёрнут."
+
+[[screen.option]]
+text = "bool"
+why = "Так ты описал только второе значение."
+
+[[screen]]
+kind = "fill"
+question = "Возьми первое значение пары."
+code = '''
+fn main() {
+    let pair = (14, 8);
+    let first = pair.___;
+    println!("{first}");
+}
+'''
+options = ["0", "1", "2"]
+answer = "0"
+output = "14"
+hint = "Отсчёт начинается с нуля."
+explain = "Первое место записывается как `pair.0`."
+
+[[screen]]
+kind = "order"
+question = "Собери заказ, разбери его и выведи номер с готовностью."
+lines = ["fn main() {", "    let order = (5, false);", "    let (id, ready) = order;", "    println!(\"{id}: {ready}\");", "}"]
+output = "5: false"
+hint = "До разбора пары нужно создать её."
+explain = "Имена при разборе получают значения по порядку."
+
+[[screen]]
+kind = "spot"
+question = "Где программа обращается к несуществующему месту?"
+code = '''
+fn main() {
+    let order = (8, true);
+    let ready = order.2;
+    println!("{ready}");
+}
+'''
+error = '''
+error[E0609]: no field `2` on type `({integer}, bool)`
+ --> main.rs:3:23
+  |
+3 |     let ready = order.2;
+  |                       ^ unknown field
+  |
+  = note: available fields are: `0`, `1`
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0609`.
+'''
+line = 3
+hint = "Сколько мест в паре?"
+explain = "У второго места индекс 1. Исправь обращение на `order.1`."
+
+[[screen]]
+kind = "write"
+question = "Замени только индекс в строке с `weight`. Выведи вес из второго места пары."
+start = '''
+fn main() {
+    let parcel = (31, 6);
+    let weight = parcel.0;
+    println!("{weight}");
+}
+'''
+answer = '''
+fn main() {
+    let parcel = (31, 6);
+    let weight = parcel.1;
+    println!("{weight}");
+}
+'''
+output = "6"
+hint = "Сейчас берётся номер посылки. Следующий индекс больше на единицу."
+explain = "Выбрали второе значение пары, вес равен шести."
+
+[[screen]]
+kind = "summary"
+fact = "Наклеил на полки номера 0 и 1. Теперь у меня тоже есть полка номер ноль."

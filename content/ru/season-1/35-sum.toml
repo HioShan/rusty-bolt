@@ -1,0 +1,164 @@
+id = "s1-35-sum"
+season = 1
+number = 35
+title = "Пересчитать склад"
+idea = "Цикл `for` по `&bins` перебирает ссылки на элементы и оставляет вектор доступным."
+status = "draft"
+
+[[source]]
+title = "The Rust Programming Language · 8.1 Storing Lists of Values with Vectors"
+url = "https://doc.rust-lang.org/book/ch08-01-vectors.html"
+
+[[source]]
+title = "The Rust Programming Language · 3.5 Control Flow"
+url = "https://doc.rust-lang.org/book/ch03-05-control-flow.html"
+
+[[screen]]
+kind = "hook"
+title = "Пересчитать склад"
+text = "Количество ящиков мы знаем. А сколько всего деталей внутри?"
+mood = "thinking"
+
+[[screen]]
+kind = "explain"
+title = "По одному ящику"
+text = "У `for count in &bins` на каждом шаге count — ссылка на одно число. Через `*count` читаем его. Строка `n += *count;` прибавляет число к накопленной сумме."
+code = '''
+fn main() {
+    let bins = vec![2, 4, 6];
+    let mut n = 0;
+    for count in &bins {
+        n += *count;
+    }
+    println!("{n}");
+}
+'''
+output = "12"
+note = "Цикл `for` по `&bins` перебирает ссылки на элементы и оставляет вектор доступным."
+
+[[screen]]
+kind = "explain"
+title = "Выборочный подсчёт"
+text = "Добавим условие внутри цикла. Ящик с двумя деталями пропускаем. Остаются 4 и 6."
+code = '''
+fn main() {
+    let bins = vec![2, 4, 6];
+    let mut n = 0;
+    for count in &bins {
+        if *count > 2 {
+            n += *count;
+        }
+    }
+    println!("{n}");
+}
+'''
+output = "10"
+note = "Сравни вывод с первым запуском."
+
+[[screen]]
+kind = "choice"
+question = "Что хранит count на каждом шаге?"
+explain = "Мы идём по ссылке на вектор."
+
+[[screen.option]]
+text = "Ссылку на число"
+correct = true
+
+[[screen.option]]
+text = "Номер шага"
+why = "Мы идём по ссылке на вектор."
+
+[[screen]]
+kind = "fill"
+question = "Возьми вектор по ссылке."
+code = '''
+fn main() {
+    let bins = vec![2, 4, 6];
+    let mut n = 0;
+    for count in ___bins {
+        n += *count;
+    }
+    println!("{n}");
+}
+'''
+options = ["&", "*", "!"]
+answer = "&"
+output = "12"
+hint = "Перед именем вектора нужен знак &."
+explain = "Перед именем вектора нужен знак &."
+
+[[screen]]
+kind = "choice"
+question = "Что напечатает программа?"
+code = '''
+fn main() {
+    let bins = vec![1, 3, 5];
+    let mut n = 0;
+    for count in &bins {
+        n += *count;
+    }
+    println!("{n}");
+}
+'''
+output = "9"
+explain = "Складываем 1, 3 и 5."
+
+[[screen.option]]
+text = "3"
+why = "Складываем 1, 3 и 5."
+
+[[screen.option]]
+text = "9"
+correct = true
+
+[[screen]]
+kind = "fill"
+question = "Накапливай сумму."
+code = '''
+fn main() {
+    let bins = vec![2, 4, 6];
+    let mut n = 0;
+    for count in &bins {
+        if *count > 2 {
+            n ___ *count;
+        }
+    }
+    println!("{n}");
+}
+'''
+options = ["+=", "=", "-="]
+answer = "+="
+output = "10"
+hint = "Прибавление с записью результата обозначают +=."
+explain = "Прибавление с записью результата обозначают +=."
+
+[[screen]]
+kind = "write"
+question = "Добавь в конец начального списка число 8."
+start = '''
+fn main() {
+    let bins = vec![2, 4, 6];
+    let mut n = 0;
+    for count in &bins {
+        n += *count;
+    }
+    println!("{n}");
+}
+'''
+answer = '''
+fn main() {
+    let bins = vec![2, 4, 6, 8];
+    let mut n = 0;
+    for count in &bins {
+        n += *count;
+    }
+    println!("{n}");
+}
+'''
+output = "20"
+hint = "Меняй список в vec!."
+explain = "Цикл сам обработал ещё один ящик."
+
+[[screen]]
+kind = "summary"
+fact = "Пока вектор одолжен для чтения, добавлять в него через push внутри этого цикла нельзя."

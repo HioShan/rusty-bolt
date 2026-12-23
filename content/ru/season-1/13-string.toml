@@ -1,0 +1,240 @@
+# Программы и ошибки проверяются настоящим rustc. В кадрах показаны состояния выбранной строки String.
+
+id = "s1-13-string"
+season = 1
+number = 13
+title = "Кому принадлежит строка?"
+idea = "У значения есть владелец. Когда владелец строки `String` выходит из области видимости, Rust освобождает память этой строки."
+status = "draft"
+
+[[source]]
+title = "The Rust Programming Language, глава 4.1 «What Is Ownership?» (на английском)"
+url = "https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html"
+
+[[screen]]
+kind = "hook"
+title = "Бирка на один заказ"
+text = "На складе есть пустой бланк. На время заказа я пишу на нём номер, а после выдачи бланк больше не нужен. Как программа узнаёт, когда пора освободить память?"
+mood = "thinking"
+
+[[screen]]
+kind = "explain"
+title = "Строка, которую можно дополнить"
+text = "Текст прямо в кавычках называют **строковым литералом** (string literal). Из него можно создать значение типа `String` — строку со своим хранилищем для текста. Для этого напиши `String::from(\"А\")`."
+code = '''
+fn main() {
+    let tag = String::from("А");
+    println!("{tag}");
+}
+'''
+output = "А"
+note = "Два двоеточия связывают имя типа `String` и функцию `from`. Переменная `tag` стала **владельцем** (owner) созданной строки."
+
+[[screen]]
+kind = "explain"
+title = "Допишем номер"
+text = "Действие, которое вызывают у значения через точку, называют **методом** (method). Метод `push_str` дописывает текст в конец строки. Для изменения понадобится знакомое слово `mut`."
+code = '''
+fn main() {
+    let mut tag = String::from("А");
+    tag.push_str("-7");
+    println!("{tag}");
+}
+'''
+output = "А-7"
+note = "Текст строки хранится в области памяти под названием **куча** (heap). На схеме дальше мы будем следить за содержимым строки и её владельцем."
+
+[[screen]]
+kind = "explain"
+title = "Когда память освобождается"
+text = "**Область видимости** (scope) — часть программы, где доступно имя. Создадим для бирки отдельный блок внутри `main`. Пройди его по шагам."
+code = '''
+fn main() {
+    {
+        let mut tag = String::from("А");
+        tag.push_str("-7");
+        println!("{tag}");
+    }
+    println!("Выдано");
+}
+'''
+output = '''
+А-7
+Выдано
+'''
+note = "Правила **владения** (ownership) помогают Rust управлять памятью. В этом примере переменная tag владеет строкой до конца внутреннего блока."
+
+[[screen.frame]]
+line = 3
+source = "let mut tag = String::from(\"А\");"
+caption = "Создали строку. Именем tag можно пользоваться внутри блока."
+owner = "tag"
+value = "А"
+
+[[screen.frame]]
+line = 4
+source = "tag.push_str(\"-7\");"
+caption = "Дописываем номер в ту же строку."
+owner = "tag"
+value = "А-7"
+
+[[screen.frame]]
+line = 5
+source = "println!(\"{tag}\");"
+caption = "Печать показывает содержимое. Владелец остался прежним."
+owner = "tag"
+value = "А-7"
+
+[[screen.frame]]
+line = 6
+source = "}"
+caption = "Внутренний блок закончился. Строка уничтожена, её память освобождена."
+
+[[screen.frame]]
+line = 7
+source = "println!(\"Выдано\");"
+caption = "Программа печатает «Выдано». Имя tag здесь уже недоступно."
+
+[[screen]]
+kind = "rubric"
+rubric = "questions"
+title = "Вопросы новичка"
+
+[[screen.say]]
+who = "novice"
+text = "Печать строки освобождает память?"
+
+[[screen.say]]
+who = "rusty"
+text = "Нет. В нашем примере после печати строка остаётся у `tag` до конца блока."
+
+[[screen.say]]
+who = "novice"
+text = "А фигурные скобки в тексте для печати тоже создают блок?"
+
+[[screen.say]]
+who = "rusty"
+text = "Внутри текста `\"{tag}\"` они показывают место для значения. Блок кода обозначают скобки вне текста."
+
+[[screen]]
+kind = "fill"
+question = "Создай строку типа String из текста."
+code = '''
+fn main() {
+    let tag = String::___("А");
+    println!("{tag}");
+}
+'''
+options = ["from", "let", "mut"]
+answer = "from"
+output = "А"
+hint = "Нужна функция, которую вызывают через два двоеточия."
+explain = "Функция `String::from` создаёт строку из литерала."
+
+[[screen]]
+kind = "choice"
+label = "Что выведет программа"
+question = "Что появится на экране?"
+code = '''
+fn main() {
+    let mut tag = String::from("А");
+    tag.push_str("-7");
+    println!("{tag}");
+}
+'''
+output = "А-7"
+explain = "Сначала строка содержит А, затем к ней добавляется номер."
+
+[[screen.option]]
+text = "А-7"
+correct = true
+
+[[screen.option]]
+text = "А"
+why = "Печать стоит после изменения."
+
+[[screen.option]]
+text = "-7"
+why = "Метод дополняет прежний текст."
+
+[[screen]]
+kind = "choice"
+question = "Кто владеет созданной строкой сразу после `let tag = String::from(\"А\");`?"
+explain = "Значение String записано в tag."
+
+[[screen.option]]
+text = "Переменная tag"
+correct = true
+
+[[screen.option]]
+text = "Функция main навсегда"
+why = "У строки есть конкретный владелец внутри функции."
+
+[[screen.option]]
+text = "Команда println!"
+why = "Она ещё даже не вызывалась."
+
+[[screen]]
+kind = "order"
+question = "Создай изменяемую бирку, допиши номер и покажи результат."
+lines = ["fn main() {", "    let mut tag = String::from(\"А\");", "    tag.push_str(\"-7\");", "    println!(\"{tag}\");", "}"]
+output = "А-7"
+hint = "Сначала создай строку. Выведи её после изменения."
+explain = "Владелец один и тот же на всех трёх шагах."
+
+[[screen]]
+kind = "spot"
+question = "Где программа пытается обратиться к имени за пределами блока?"
+code = '''
+fn main() {
+    {
+        let tag = String::from("А");
+    }
+    println!("{tag}");
+}
+'''
+error = '''
+error[E0425]: cannot find value `tag` in this scope
+ --> main.rs:5:16
+  |
+5 |     println!("{tag}");
+  |                ^^^
+  |
+help: the binding `tag` is available in a different scope in the same function
+ --> main.rs:3:13
+  |
+3 |         let tag = String::from("А");
+  |             ^^^
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0425`.
+'''
+line = 5
+hint = "Проследи за закрывающей скобкой внутреннего блока."
+explain = "Вынеси объявление во внешний блок или перенеси печать внутрь."
+
+[[screen]]
+kind = "write"
+question = "Замени только цифру в тексте, который добавляет push_str. На бирке нужно получить А-9."
+start = '''
+fn main() {
+    let mut tag = String::from("А");
+    tag.push_str("-7");
+    println!("{tag}");
+}
+'''
+answer = '''
+fn main() {
+    let mut tag = String::from("А");
+    tag.push_str("-9");
+    println!("{tag}");
+}
+'''
+output = "А-9"
+hint = "Измени цифру внутри кавычек после дефиса."
+explain = "Метод дополнил строку новым номером."
+
+[[screen]]
+kind = "summary"
+fact = "Владение работает и без моего участия. А вот пустые коробки из мастерской сами не исчезают."

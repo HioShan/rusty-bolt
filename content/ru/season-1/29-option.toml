@@ -1,0 +1,181 @@
+id = "s1-29-option"
+season = 1
+number = 29
+title = "Ноль или нет данных?"
+idea = "`Some(0)` хранит ноль. `None` означает отсутствие значения."
+status = "draft"
+
+[[source]]
+title = "The Rust Programming Language · 6.1 Defining an Enum"
+url = "https://doc.rust-lang.org/book/ch06-01-defining-an-enum.html"
+
+[[source]]
+title = "The Rust Programming Language · 6.2 The match Control Flow Construct"
+url = "https://doc.rust-lang.org/book/ch06-02-match.html"
+
+[[screen]]
+kind = "hook"
+title = "Ноль или нет данных?"
+text = "Пустая полка и полка, которую ещё не проверили. В обоих случаях писать ноль рискованно."
+mood = "thinking"
+
+[[screen]]
+kind = "explain"
+title = "Готовое перечисление"
+text = "В Rust есть **необязательное значение** (Option). Читай `Option<i32>` как «возможно, целое число». Варианты Some и None доступны без префикса. Ветка Some извлекает найденное число."
+code = '''
+fn count(stock: Option<i32>) -> i32 {
+    match stock {
+        Some(n) => n,
+        None => -1,
+    }
+}
+
+fn main() {
+    let n = count(Some(0));
+    println!("{n}");
+}
+'''
+output = "0"
+note = "`Some(0)` хранит ноль. `None` означает отсутствие значения."
+
+[[screen]]
+kind = "explain"
+title = "Полку ещё не проверили"
+text = "Для None мы сами выбрали ответ −1. Внутри None такого числа нет. У функции обе ветки дают i32."
+code = '''
+fn count(stock: Option<i32>) -> i32 {
+    match stock {
+        Some(n) => n,
+        None => -1,
+    }
+}
+
+fn main() {
+    let n = count(None);
+    println!("{n}");
+}
+'''
+output = "-1"
+note = "Сравни вывод с первым запуском."
+
+[[screen]]
+kind = "choice"
+question = "Что передать для проверенной пустой полки?"
+explain = "Результат подсчёта известен и равен нулю."
+
+[[screen.option]]
+text = "Some(0)"
+correct = true
+
+[[screen.option]]
+text = "None"
+why = "Результат подсчёта известен и равен нулю."
+
+[[screen]]
+kind = "fill"
+question = "Укажи тип необязательного числа."
+code = '''
+fn count(stock: ___<i32>) -> i32 {
+    match stock {
+        Some(n) => n,
+        None => -1,
+    }
+}
+
+fn main() {
+    let n = count(Some(0));
+    println!("{n}");
+}
+'''
+options = ["Option", "Some", "None"]
+answer = "Option"
+output = "0"
+hint = "В угловых скобках после Option стоит тип содержимого."
+explain = "В угловых скобках после Option стоит тип содержимого."
+
+[[screen]]
+kind = "choice"
+question = "Что напечатает программа?"
+code = '''
+fn count(stock: Option<i32>) -> i32 {
+    match stock {
+        Some(n) => n,
+        None => -1,
+    }
+}
+
+fn main() {
+    let n = count(Some(9));
+    println!("{n}");
+}
+'''
+output = "9"
+explain = "Some передаёт девятку в первую ветку."
+
+[[screen.option]]
+text = "-1"
+why = "Some передаёт девятку в первую ветку."
+
+[[screen.option]]
+text = "9"
+correct = true
+
+[[screen]]
+kind = "fill"
+question = "Обработай отсутствие значения."
+code = '''
+fn count(stock: Option<i32>) -> i32 {
+    match stock {
+        Some(n) => n,
+        ___ => -1,
+    }
+}
+
+fn main() {
+    let n = count(None);
+    println!("{n}");
+}
+'''
+options = ["None", "Some(n)", "0"]
+answer = "None"
+output = "-1"
+hint = "У None нет числа в скобках."
+explain = "У None нет числа в скобках."
+
+[[screen]]
+kind = "write"
+question = "Передай в count отсутствие данных."
+start = '''
+fn count(stock: Option<i32>) -> i32 {
+    match stock {
+        Some(n) => n,
+        None => -1,
+    }
+}
+
+fn main() {
+    let n = count(Some(0));
+    println!("{n}");
+}
+'''
+answer = '''
+fn count(stock: Option<i32>) -> i32 {
+    match stock {
+        Some(n) => n,
+        None => -1,
+    }
+}
+
+fn main() {
+    let n = count(None);
+    println!("{n}");
+}
+'''
+output = "-1"
+hint = "Замени весь вызов Some(0)."
+explain = "Ответ −1 дала вторая ветка."
+
+[[screen]]
+kind = "summary"
+fact = "Пустая полка — тоже результат проверки."

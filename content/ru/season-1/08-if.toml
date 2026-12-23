@@ -1,0 +1,254 @@
+# Вывод программ и сообщения об ошибках проверяет rustc при запуске cargo test.
+
+id = "s1-08-if"
+season = 1
+number = 8
+title = "Как программа выбирает путь"
+idea = "Условие после `if` должно иметь тип `bool`. При `true` выполняется первая ветка, при `false` — ветка `else`, если она есть."
+status = "draft"
+
+[[source]]
+title = "The Rust Programming Language, глава 3.5 «Control Flow» (на английском)"
+url = "https://doc.rust-lang.org/book/ch03-05-control-flow.html"
+
+[[screen]]
+kind = "hook"
+title = "Пора заказывать гайки?"
+text = "Я обещал заказать новую партию, когда в ящике останется меньше пяти гаек. Сейчас их ровно пять. Уже пора или ещё рано?"
+mood = "thinking"
+
+[[screen]]
+kind = "explain"
+title = "Вопрос с двумя ответами"
+text = "**Условие** (condition) — проверка с ответом `true` или `false`. Знак `<` читается «меньше». Выражение `stock < 5` проверяет, меньше ли запас пяти."
+code = '''
+fn main() {
+    let stock = 5;
+    let low = stock < 5;
+    println!("{low}");
+}
+'''
+output = "false"
+note = "Пять равно пяти. Поэтому проверка «меньше пяти» дала `false`. Знак `>` проверяет, больше ли первое значение второго."
+
+[[screen]]
+kind = "explain"
+title = "Если запас мал"
+text = "Ключевое слово `if` читается «если». После него пишем условие. Между фигурными скобками — **блок** (block) кода, который выполнится, если условие истинно."
+code = '''
+fn main() {
+    let stock = 2;
+    if stock < 5 {
+        println!("Пополнить");
+    }
+    println!("Проверка окончена");
+}
+'''
+output = '''
+Пополнить
+Проверка окончена
+'''
+note = "Двойка меньше пяти, поэтому появилась первая надпись. Последняя строка печатается уже за пределами блока."
+
+[[screen]]
+kind = "explain"
+title = "Иначе хватит"
+text = "Возможные пути в программе называют **ветками** (branches). Слово `else` означает «иначе». Оно открывает вторую ветку."
+code = '''
+fn main() {
+    let stock = 5;
+    if stock < 5 {
+        println!("Пополнить");
+    } else {
+        println!("Хватит");
+    }
+}
+'''
+output = "Хватит"
+note = "Условие ложно. Первая ветка пропущена, сработала вторая."
+
+[[screen]]
+kind = "explain"
+title = "Проверим равенство"
+text = "Чтобы проверить равенство двух значений, ставят два знака равенства подряд. Запись `stock == 0` задаёт вопрос «запас равен нулю?»"
+code = '''
+fn main() {
+    let stock = 0;
+    if stock == 0 {
+        println!("Пусто");
+    }
+}
+'''
+output = "Пусто"
+note = "В объявлении `let stock = 0;` один знак задаёт начальное значение. Два знака в условии сравнивают значения."
+
+[[screen]]
+kind = "rubric"
+rubric = "questions"
+title = "Вопросы новичка"
+
+[[screen.say]]
+who = "novice"
+text = "А можно написать просто `if stock`, когда в переменной число?"
+
+[[screen.say]]
+who = "rusty"
+text = "Условию нужен тип `bool`. Для числа сначала задай вопрос, например `stock > 0`."
+
+[[screen.say]]
+who = "novice"
+text = "А если у меня уже есть переменная `ready` типа `bool`?"
+
+[[screen.say]]
+who = "rusty"
+text = "Тогда можно написать `if ready` и дальше блок кода."
+
+[[screen]]
+kind = "choice"
+label = "Что выведет программа"
+question = "Что появится на экране?"
+code = '''
+fn main() {
+    let stock = 4;
+    if stock < 5 {
+        println!("Пополнить");
+    } else {
+        println!("Хватит");
+    }
+}
+'''
+output = "Пополнить"
+explain = "Четыре меньше пяти. Выполняется первая ветка."
+
+[[screen.option]]
+text = "Пополнить"
+correct = true
+
+[[screen.option]]
+text = "Хватит"
+why = "Эта ветка нужна при ложном условии."
+
+[[screen.option]]
+text = "Пополнить\nХватит"
+why = "Здесь выбирается только одна ветка."
+
+[[screen]]
+kind = "fill"
+question = "Проверь, что запас равен пяти."
+code = '''
+fn main() {
+    let stock = 5;
+    if stock ___ 5 {
+        println!("Пополнить");
+    } else {
+        println!("Хватит");
+    }
+}
+'''
+options = ["==", "<", ">"]
+answer = "=="
+output = "Пополнить"
+hint = "Для проверки равенства нужен двойной знак."
+explain = "Равенство проверяется через `==`. При пяти условие истинно."
+
+[[screen]]
+kind = "choice"
+question = "У какой записи результат имеет тип `bool`, если `count` — целое число?"
+explain = "Сравнение даёт логическое значение."
+
+[[screen.option]]
+text = "count > 0"
+correct = true
+
+[[screen.option]]
+text = "count + 1"
+why = "Сложение двух целых даёт число."
+
+[[screen.option]]
+text = "count"
+why = "Здесь по условию хранится целое число."
+
+[[screen]]
+kind = "spot"
+question = "Где число оказалось на месте условия?"
+code = '''
+fn main() {
+    let stock = 2;
+    if stock {
+        println!("Есть");
+    }
+}
+'''
+error = '''
+error[E0308]: mismatched types
+ --> main.rs:3:8
+  |
+3 |     if stock {
+  |        ^^^^^ expected `bool`, found integer
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0308`.
+'''
+line = 3
+hint = "Посмотри на строку с `if`."
+explain = "Проверь наличие запаса через `stock > 0`. У сравнения тип `bool`."
+
+[[screen]]
+kind = "choice"
+label = "Что выведет программа"
+question = "Что появится на экране?"
+code = '''
+fn main() {
+    let ready = false;
+    if ready {
+        println!("Выдать");
+    }
+    println!("Конец");
+}
+'''
+output = "Конец"
+explain = "Ветка пропущена. Команда после неё всё равно выполняется."
+
+[[screen.option]]
+text = "Конец"
+correct = true
+
+[[screen.option]]
+text = "Выдать\nКонец"
+why = "Чтобы выдать заказ, нужно значение `true`."
+
+[[screen.option]]
+text = "Ничего"
+why = "Последняя команда стоит после закрывающей скобки."
+
+[[screen]]
+kind = "write"
+question = "Измени только порог в условии. Теперь нужно пополнять запас, когда гаек меньше шести."
+start = '''
+fn main() {
+    let stock = 5;
+    if stock < 5 {
+        println!("Пополнить");
+    } else {
+        println!("Хватит");
+    }
+}
+'''
+answer = '''
+fn main() {
+    let stock = 5;
+    if stock < 6 {
+        println!("Пополнить");
+    } else {
+        println!("Хватит");
+    }
+}
+'''
+output = "Пополнить"
+hint = "Замени число после знака «меньше»."
+explain = "Пять меньше шести, поэтому запас пора пополнить."
+
+[[screen]]
+kind = "summary"
+fact = "В ящике ровно пять гаек. Проверка «меньше пяти» может подождать, пока я не возьму одну."

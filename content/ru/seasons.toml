@@ -1,0 +1,19 @@
+# Сезоны курса Rusty Bolt: номера и названия.
+#
+# Сами уроки лежат в папках season-0, season-1 и так далее.
+
+[[season]]
+number = 0
+title = "С нуля"
+
+[[season]]
+number = 1
+title = "Старт"
+
+[[season]]
+number = 2
+title = "Уверенно"
+
+[[season]]
+number = 3
+title = "Всерьёз"

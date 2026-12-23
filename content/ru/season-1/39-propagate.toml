@@ -1,0 +1,247 @@
+id = "s1-39-propagate"
+season = 1
+number = 39
+title = "Передать ошибку дальше"
+idea = "Оператор `?` достаёт значение Ok или досрочно возвращает ошибку из текущей функции."
+status = "draft"
+
+[[source]]
+title = "The Rust Programming Language · 9.2 Recoverable Errors with Result"
+url = "https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html"
+
+[[screen]]
+kind = "hook"
+title = "Передать ошибку дальше"
+text = "Две партии принимаем вместе. Если хотя бы одна запись неверна, сумма нам не нужна."
+mood = "thinking"
+
+[[screen]]
+kind = "explain"
+title = "Проверка по очереди"
+text = "Это **передача ошибки** (error propagation). У функции pair результат того же типа, что у accept. Когда обе проверки дают Ok, знак `?` достаёт из них числа. Затем pair возвращает сумму внутри Ok."
+code = '''
+fn accept(count: i32) -> Result<i32, i32> {
+    if count < 0 {
+        Err(count)
+    } else {
+        Ok(count)
+    }
+}
+
+fn pair(a: i32, b: i32) -> Result<i32, i32> {
+    let first = accept(a)?;
+    let second = accept(b)?;
+    Ok(first + second)
+}
+
+fn main() {
+    let n = match pair(4, 6) {
+        Ok(sum) => sum,
+        Err(bad) => bad,
+    };
+    println!("{n}");
+}
+'''
+output = "10"
+note = "Оператор `?` достаёт значение Ok или досрочно возвращает ошибку из текущей функции."
+
+[[screen]]
+kind = "explain"
+title = "Ранний выход"
+text = "Первая проверка даёт Err(-3). Знак `?` сразу возвращает эту ошибку из pair. До второй проверки дело не доходит. В main мы печатаем неверное число."
+code = '''
+fn accept(count: i32) -> Result<i32, i32> {
+    if count < 0 {
+        Err(count)
+    } else {
+        Ok(count)
+    }
+}
+
+fn pair(a: i32, b: i32) -> Result<i32, i32> {
+    let first = accept(a)?;
+    let second = accept(b)?;
+    Ok(first + second)
+}
+
+fn main() {
+    let n = match pair(-3, 6) {
+        Ok(sum) => sum,
+        Err(bad) => bad,
+    };
+    println!("{n}");
+}
+'''
+output = "-3"
+note = "Сравни вывод с первым запуском."
+
+[[screen]]
+kind = "choice"
+question = "Откуда здесь возвращается ошибка при первом `?`?"
+explain = "Оператор стоит внутри pair. В main результат разбирает match."
+
+[[screen.option]]
+text = "pair"
+correct = true
+
+[[screen.option]]
+text = "main"
+why = "Оператор стоит внутри pair. В main результат разбирает match."
+
+[[screen]]
+kind = "fill"
+question = "Извлеки первое число или передай ошибку."
+code = '''
+fn accept(count: i32) -> Result<i32, i32> {
+    if count < 0 {
+        Err(count)
+    } else {
+        Ok(count)
+    }
+}
+
+fn pair(a: i32, b: i32) -> Result<i32, i32> {
+    let first = accept(a)___;
+    let second = accept(b)?;
+    Ok(first + second)
+}
+
+fn main() {
+    let n = match pair(4, 6) {
+        Ok(sum) => sum,
+        Err(bad) => bad,
+    };
+    println!("{n}");
+}
+'''
+options = ["?", "!", "+"]
+answer = "?"
+output = "10"
+hint = "После вызова нужен знак вопроса."
+explain = "После вызова нужен знак вопроса."
+
+[[screen]]
+kind = "choice"
+question = "Что напечатает программа?"
+code = '''
+fn accept(count: i32) -> Result<i32, i32> {
+    if count < 0 {
+        Err(count)
+    } else {
+        Ok(count)
+    }
+}
+
+fn pair(a: i32, b: i32) -> Result<i32, i32> {
+    let first = accept(a)?;
+    let second = accept(b)?;
+    Ok(first + second)
+}
+
+fn main() {
+    let n = match pair(-2, -8) {
+        Ok(sum) => sum,
+        Err(bad) => bad,
+    };
+    println!("{n}");
+}
+'''
+output = "-2"
+explain = "При первом Err сразу выходим из pair."
+
+[[screen.option]]
+text = "-8"
+why = "При первом Err сразу выходим из pair."
+
+[[screen.option]]
+text = "-2"
+correct = true
+
+[[screen]]
+kind = "fill"
+question = "Верни сумму при успехе."
+code = '''
+fn accept(count: i32) -> Result<i32, i32> {
+    if count < 0 {
+        Err(count)
+    } else {
+        Ok(count)
+    }
+}
+
+fn pair(a: i32, b: i32) -> Result<i32, i32> {
+    let first = accept(a)?;
+    let second = accept(b)?;
+    ___(first + second)
+}
+
+fn main() {
+    let n = match pair(-3, 6) {
+        Ok(sum) => sum,
+        Err(bad) => bad,
+    };
+    println!("{n}");
+}
+'''
+options = ["Ok", "Some", "Err"]
+answer = "Ok"
+output = "-3"
+hint = "Сумма — успешный результат."
+explain = "Сумма — успешный результат."
+
+[[screen]]
+kind = "write"
+question = "Сделай второй аргумент отрицательным, оставив число 6 по модулю."
+start = '''
+fn accept(count: i32) -> Result<i32, i32> {
+    if count < 0 {
+        Err(count)
+    } else {
+        Ok(count)
+    }
+}
+
+fn pair(a: i32, b: i32) -> Result<i32, i32> {
+    let first = accept(a)?;
+    let second = accept(b)?;
+    Ok(first + second)
+}
+
+fn main() {
+    let n = match pair(4, 6) {
+        Ok(sum) => sum,
+        Err(bad) => bad,
+    };
+    println!("{n}");
+}
+'''
+answer = '''
+fn accept(count: i32) -> Result<i32, i32> {
+    if count < 0 {
+        Err(count)
+    } else {
+        Ok(count)
+    }
+}
+
+fn pair(a: i32, b: i32) -> Result<i32, i32> {
+    let first = accept(a)?;
+    let second = accept(b)?;
+    Ok(first + second)
+}
+
+fn main() {
+    let n = match pair(4, -6) {
+        Ok(sum) => sum,
+        Err(bad) => bad,
+    };
+    println!("{n}");
+}
+'''
+output = "-6"
+hint = "Измени второй аргумент в main."
+explain = "Теперь ранний выход происходит при второй проверке."
+
+[[screen]]
+kind = "summary"
+fact = "В вызывающем коде по-прежнему нужно решить, что делать с Err."

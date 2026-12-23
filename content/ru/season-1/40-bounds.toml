@@ -1,0 +1,149 @@
+id = "s1-40-bounds"
+season = 1
+number = 40
+title = "Когда программа остановится?"
+idea = "Индекс за границей вектора при обращении через `[]` вызывает панику. Для неизвестного индекса подходит get."
+status = "draft"
+
+[[source]]
+title = "The Rust Programming Language · 9.1 Unrecoverable Errors with panic!"
+url = "https://doc.rust-lang.org/book/ch09-01-unrecoverable-errors-with-panic.html"
+
+[[source]]
+title = "The Rust Programming Language · 9.3 To panic! or Not to panic!"
+url = "https://doc.rust-lang.org/book/ch09-03-to-panic-or-not-to-panic.html"
+
+[[source]]
+title = "The Rust Programming Language · 8.1 Storing Lists of Values with Vectors"
+url = "https://doc.rust-lang.org/book/ch08-01-vectors.html"
+
+[[screen]]
+kind = "hook"
+title = "Когда программа остановится?"
+text = "Мы записали два ящика и точно знаем, что первый есть. Что изменится, если номер введёт покупатель?"
+mood = "thinking"
+
+[[screen]]
+kind = "explain"
+title = "Известная позиция"
+text = "Запись `bins[0]` берёт элемент по индексу. Здесь первый элемент есть. Если выйти за границы, произойдёт **паника** (panic). Обычное выполнение этого кода прервётся."
+code = '''
+fn main() {
+    let bins = vec![6, 8];
+    let n = bins[0];
+    println!("{n}");
+}
+'''
+output = "6"
+note = "Индекс за границей вектора при обращении через `[]` вызывает панику. Для неизвестного индекса подходит get."
+
+[[screen]]
+kind = "explain"
+title = "Учтём отсутствие"
+text = "Индекса 5 здесь нет. С get можно выбрать ответ для этого случая. На экране будет −1. Внешние данные стоит проверять, если ошибка ожидаема."
+code = '''
+fn main() {
+    let bins = vec![6, 8];
+    let n = match bins.get(5) {
+        Some(value) => *value,
+        None => -1,
+    };
+    println!("{n}");
+}
+'''
+output = "-1"
+note = "Сравни вывод с первым запуском."
+
+[[screen]]
+kind = "choice"
+question = "Позиция может отсутствовать. Как получить Option?"
+explain = "Обращение через скобки за границей вызовет панику."
+
+[[screen.option]]
+text = "bins.get(5)"
+correct = true
+
+[[screen.option]]
+text = "bins[5]"
+why = "Обращение через скобки за границей вызовет панику."
+
+[[screen]]
+kind = "fill"
+question = "Вставь индекс первого элемента."
+code = '''
+fn main() {
+    let bins = vec![6, 8];
+    let n = bins[___];
+    println!("{n}");
+}
+'''
+options = ["0", "2", "6"]
+answer = "0"
+output = "6"
+hint = "Нумерация начинается с нуля."
+explain = "Нумерация начинается с нуля."
+
+[[screen]]
+kind = "choice"
+question = "Что напечатает программа?"
+code = '''
+fn main() {
+    let bins = vec![6, 8];
+    let n = bins[1];
+    println!("{n}");
+}
+'''
+output = "8"
+explain = "Индекс 1 ведёт ко второму числу."
+
+[[screen.option]]
+text = "6"
+why = "Индекс 1 ведёт ко второму числу."
+
+[[screen.option]]
+text = "8"
+correct = true
+
+[[screen]]
+kind = "fill"
+question = "Предусмотри отсутствие элемента."
+code = '''
+fn main() {
+    let bins = vec![6, 8];
+    let n = match bins.get(5) {
+        Some(value) => *value,
+        ___ => -1,
+    };
+    println!("{n}");
+}
+'''
+options = ["None", "Err", "Some"]
+answer = "None"
+output = "-1"
+hint = "Метод get у вектора возвращает Option."
+explain = "Метод get у вектора возвращает Option."
+
+[[screen]]
+kind = "write"
+question = "Заменить первое число 6 на 9. Индекс оставь прежним."
+start = '''
+fn main() {
+    let bins = vec![6, 8];
+    let n = bins[0];
+    println!("{n}");
+}
+'''
+answer = '''
+fn main() {
+    let bins = vec![9, 8];
+    let n = bins[0];
+    println!("{n}");
+}
+'''
+output = "9"
+hint = "Меняй содержимое vec!."
+explain = "Индекс прежний, содержимое изменилось."
+
+[[screen]]
+kind = "summary"
+fact = "Для этого вектора индекс 1 допустим, а 2 уже за границей."

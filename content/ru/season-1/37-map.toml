@@ -1,0 +1,177 @@
+id = "s1-37-map"
+season = 1
+number = 37
+title = "Поиск по маркировке"
+idea = "Хеш-таблица связывает ключ со значением. Метод get ищет по ключу."
+status = "draft"
+
+[[source]]
+title = "The Rust Programming Language · 8.3 Storing Keys with Associated Values in Hash Maps"
+url = "https://doc.rust-lang.org/book/ch08-03-hash-maps.html"
+
+[[screen]]
+kind = "hook"
+title = "Поиск по маркировке"
+text = "Позиции на полке меняются, маркировка M6 остаётся. Удобнее искать по ней."
+mood = "thinking"
+
+[[screen]]
+kind = "explain"
+title = "Ключ и значение"
+text = "**Хеш-таблица** (hash map) здесь называется stock. Подключаем HashMap из стандартной библиотеки std. `new()` создаёт пустую таблицу. Метод `insert` записывает пару из ключа \"M6\" и значения 12."
+code = '''
+use std::collections::HashMap;
+
+fn main() {
+    let mut stock = HashMap::new();
+    stock.insert("M6", 12);
+    let n = match stock.get("M6") {
+        Some(value) => *value,
+        None => 0,
+    };
+    println!("{n}");
+}
+'''
+output = "12"
+note = "Хеш-таблица связывает ключ со значением. Метод get ищет по ключу."
+
+[[screen]]
+kind = "explain"
+title = "Незнакомый ключ"
+text = "Метод get возвращает Some со ссылкой или None. Мы решили показывать 0 для неизвестного ключа. Самой записи M8 в таблице нет."
+code = '''
+use std::collections::HashMap;
+
+fn main() {
+    let mut stock = HashMap::new();
+    stock.insert("M6", 12);
+    let n = match stock.get("M8") {
+        Some(value) => *value,
+        None => 0,
+    };
+    println!("{n}");
+}
+'''
+output = "0"
+note = "Сравни вывод с первым запуском."
+
+[[screen]]
+kind = "choice"
+question = "Какой ключ записан в таблице?"
+explain = "Первый аргумент insert — ключ."
+
+[[screen.option]]
+text = "\"M6\""
+correct = true
+
+[[screen.option]]
+text = "12"
+why = "Первый аргумент insert — ключ."
+
+[[screen]]
+kind = "fill"
+question = "Запиши пару в таблицу."
+code = '''
+use std::collections::HashMap;
+
+fn main() {
+    let mut stock = HashMap::new();
+    stock.___("M6", 12);
+    let n = match stock.get("M6") {
+        Some(value) => *value,
+        None => 0,
+    };
+    println!("{n}");
+}
+'''
+options = ["insert", "get", "push"]
+answer = "insert"
+output = "12"
+hint = "Для записи используй insert."
+explain = "Для записи используй insert."
+
+[[screen]]
+kind = "choice"
+question = "Что напечатает программа?"
+code = '''
+use std::collections::HashMap;
+
+fn main() {
+    let mut stock = HashMap::new();
+    stock.insert("M6", 18);
+    let n = match stock.get("M6") {
+        Some(value) => *value,
+        None => 0,
+    };
+    println!("{n}");
+}
+'''
+output = "18"
+explain = "Ключ M6 найден, за ним записано 18."
+
+[[screen.option]]
+text = "0"
+why = "Ключ M6 найден, за ним записано 18."
+
+[[screen.option]]
+text = "18"
+correct = true
+
+[[screen]]
+kind = "fill"
+question = "Найди количество по ключу."
+code = '''
+use std::collections::HashMap;
+
+fn main() {
+    let mut stock = HashMap::new();
+    stock.insert("M6", 12);
+    let n = match stock.___("M8") {
+        Some(value) => *value,
+        None => 0,
+    };
+    println!("{n}");
+}
+'''
+options = ["get", "insert", "new"]
+answer = "get"
+output = "0"
+hint = "Для поиска нужен get."
+explain = "Для поиска нужен get."
+
+[[screen]]
+kind = "write"
+question = "Измени запас M6 с 12 на 24."
+start = '''
+use std::collections::HashMap;
+
+fn main() {
+    let mut stock = HashMap::new();
+    stock.insert("M6", 12);
+    let n = match stock.get("M6") {
+        Some(value) => *value,
+        None => 0,
+    };
+    println!("{n}");
+}
+'''
+answer = '''
+use std::collections::HashMap;
+
+fn main() {
+    let mut stock = HashMap::new();
+    stock.insert("M6", 24);
+    let n = match stock.get("M6") {
+        Some(value) => *value,
+        None => 0,
+    };
+    println!("{n}");
+}
+'''
+output = "24"
+hint = "Меняй второй аргумент insert."
+explain = "По тому же ключу получили 24."
+
+[[screen]]
+kind = "summary"
+fact = "Повторный insert с тем же ключом заменит старое значение."

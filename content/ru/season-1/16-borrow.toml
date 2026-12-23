@@ -1,0 +1,329 @@
+# Программы и ошибки проверяются настоящим rustc. В кадрах показаны состояния выбранной строки String.
+
+id = "s1-16-borrow"
+season = 1
+number = 16
+title = "Прочитать и оставить владельцу"
+idea = "Ссылка (reference) позволяет пользоваться значением без передачи владения. Такое предоставление доступа называют заимствованием (borrowing)."
+status = "draft"
+
+[[source]]
+title = "The Rust Programming Language, глава 4.1 «What Is Ownership?» (на английском)"
+url = "https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html"
+
+[[source]]
+title = "The Rust Programming Language, глава 4.2 «References and Borrowing» (на английском)"
+url = "https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html"
+
+[[screen]]
+kind = "hook"
+title = "Можно просто посмотреть?"
+text = "Чтобы прочитать надпись, соседу не нужна вторая бирка. Как дать ему доступ к тексту и оставить строку у себя?"
+mood = "thinking"
+
+[[screen]]
+kind = "explain"
+title = "Ссылка на строку"
+text = "Поставь знак `&` перед именем владельца. Так получается **ссылка** (reference) на значение. Предоставление доступа через ссылку называют **заимствованием** (borrowing)."
+code = '''
+fn main() {
+    let tag = String::from("А");
+    let view = &tag;
+    println!("{view}");
+    println!("{tag}");
+}
+'''
+output = '''
+А
+А
+'''
+note = "Здесь у view тип `&String`. Это неизменяемая ссылка. Через неё можно прочитать строку, а владение осталось у tag."
+
+[[screen.frame]]
+line = 2
+source = "let tag = String::from(\"А\");"
+caption = "Строка принадлежит tag."
+owner = "tag"
+value = "А"
+
+[[screen.frame]]
+line = 3
+source = "let view = &tag;"
+caption = "view ссылается на ту же строку. Копии текста не появилось."
+owner = "tag"
+value = "А"
+readers = ["view"]
+
+[[screen.frame]]
+line = 4
+source = "println!(\"{view}\");"
+caption = "Напечатали через view. Здесь последнее использование ссылки, заимствование закончилось."
+owner = "tag"
+value = "А"
+
+[[screen.frame]]
+line = 5
+source = "println!(\"{tag}\");"
+caption = "Читаем исходную строку через tag."
+owner = "tag"
+value = "А"
+
+[[screen.frame]]
+line = 6
+source = "}"
+caption = "Строка освобождается при выходе владельца из блока."
+
+[[screen]]
+kind = "explain"
+title = "Два читателя"
+text = "Одну строку можно одновременно читать через несколько неизменяемых ссылок."
+code = '''
+fn main() {
+    let tag = String::from("А");
+    let a = &tag;
+    let b = &tag;
+    println!("{a} и {b}");
+}
+'''
+output = "А и А"
+note = "Обе ссылки указывают на строку, которой владеет tag."
+
+[[screen]]
+kind = "explain"
+title = "Функция берёт строку на время"
+text = "В параметре укажи тип `&String`, а при вызове передай `&tag`. Теперь в функцию передаётся ссылка."
+code = '''
+fn main() {
+    let tag = String::from("А");
+    show(&tag);
+    println!("{tag}");
+}
+
+fn show(item: &String) {
+    println!("{item}");
+}
+'''
+output = '''
+А
+А
+'''
+note = "Обрати внимание на два знака `&`. В объявлении функции знак & входит в тип, а при вызове создаёт ссылку."
+
+[[screen.frame]]
+line = 2
+source = "let tag = String::from(\"А\");"
+caption = "В main создаётся строка."
+owner = "tag"
+value = "А"
+
+[[screen.frame]]
+line = 3
+source = "show(&tag);"
+caption = "При входе в show параметр item получает ссылку. Владелец остался в main."
+owner = "tag"
+value = "А"
+readers = ["item"]
+
+[[screen.frame]]
+line = 8
+source = "println!(\"{item}\");"
+caption = "Функция печатает текст через item. Больше ссылка ей не нужна."
+owner = "tag"
+value = "А"
+
+[[screen.frame]]
+line = 4
+source = "println!(\"{tag}\");"
+caption = "Вернулись в main. Переменная tag по-прежнему владеет строкой."
+owner = "tag"
+value = "А"
+
+[[screen.frame]]
+line = 5
+source = "}"
+caption = "Область видимости владельца закончилась."
+
+[[screen]]
+kind = "rubric"
+rubric = "questions"
+title = "Вопросы новичка"
+
+[[screen.say]]
+who = "novice"
+text = "Где тут возврат строки?"
+
+[[screen.say]]
+who = "rusty"
+text = "Он не понадобился. Функция получила только ссылку."
+
+[[screen.say]]
+who = "novice"
+text = "Можно ли через `&String` дописать номер?"
+
+[[screen.say]]
+who = "rusty"
+text = "Такой доступ разрешает только чтение. Для изменения понадобится другая ссылка."
+
+[[screen]]
+kind = "choice"
+label = "Что выведет программа"
+question = "Что появится на экране?"
+code = '''
+fn main() {
+    let tag = String::from("А");
+    let view = &tag;
+    println!("{view}");
+    println!("{tag}");
+}
+'''
+output = '''
+А
+А
+'''
+explain = "Один раз читаем через view, затем через владельца."
+
+[[screen.option]]
+text = "А\nА"
+correct = true
+
+[[screen.option]]
+text = "А"
+why = "Здесь две команды печати."
+
+[[screen.option]]
+text = "Ошибка"
+why = "Заимствование сохраняет владельца."
+
+[[screen]]
+kind = "choice"
+question = "Какой тип у view после `let view = &tag;`, если tag имеет тип String?"
+explain = "Амперсанд создаёт ссылку на строку."
+
+[[screen.option]]
+text = "&String"
+correct = true
+
+[[screen.option]]
+text = "String"
+why = "Самой строкой владеет tag."
+
+[[screen.option]]
+text = "bool"
+why = "Здесь нет логического значения."
+
+[[screen]]
+kind = "fill"
+question = "Покажи строку функции и сохрани владение."
+code = '''
+fn main() {
+    let tag = String::from("А");
+    show(___);
+    println!("{tag}");
+}
+
+fn show(item: &String) {
+    println!("{item}");
+}
+'''
+options = ["&tag", "tag", "tag.clone()"]
+answer = "&tag"
+output = '''
+А
+А
+'''
+hint = "Сверь тип аргумента с параметром `&String`."
+explain = "Передали ссылку на имеющуюся строку."
+
+[[screen]]
+kind = "spot"
+question = "Где вместо ссылки передаётся String?"
+code = '''
+fn main() {
+    let tag = String::from("А");
+    show(tag);
+}
+
+fn show(item: &String) {
+    println!("{item}");
+}
+'''
+error = '''
+error[E0308]: mismatched types
+ --> main.rs:3:10
+  |
+3 |     show(tag);
+  |     ---- ^^^ expected `&String`, found `String`
+  |     |
+  |     arguments to this function are incorrect
+  |
+note: function defined here
+ --> main.rs:6:4
+  |
+6 | fn show(item: &String) {
+  |    ^^^^ -------------
+help: consider borrowing here
+  |
+3 |     show(&tag);
+  |          +
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0308`.
+'''
+line = 3
+hint = "Найди вызов show внутри main."
+explain = "Перед именем tag при вызове нужен знак &."
+
+[[screen]]
+kind = "fill"
+question = "Функции нужна неизменяемая ссылка."
+code = '''
+fn main() {
+    let tag = String::from("А");
+    show(&tag);
+}
+
+fn show(item: ___) {
+    println!("{item}");
+}
+'''
+options = ["&String", "String", "i32"]
+answer = "&String"
+output = "А"
+hint = "У параметра тип ссылки на строку."
+explain = "Тип `&String` позволяет читать текст без передачи владения."
+
+[[screen]]
+kind = "write"
+question = "После вызова show напечатай строку ещё раз в main. Добавь команду печати с именем tag в фигурных скобках."
+start = '''
+fn main() {
+    let tag = String::from("А");
+    show(&tag);
+}
+
+fn show(item: &String) {
+    println!("{item}");
+}
+'''
+answer = '''
+fn main() {
+    let tag = String::from("А");
+    show(&tag);
+    println!("{tag}");
+}
+
+fn show(item: &String) {
+    println!("{item}");
+}
+'''
+output = '''
+А
+А
+'''
+hint = "Повтори команду печати из show и замени item на tag."
+explain = "После вызова tag остался владельцем."
+
+[[screen]]
+kind = "summary"
+fact = "Я показал одну бирку двум соседям. Печатать ещё две не пришлось."

@@ -1,0 +1,335 @@
+# Программы и ошибки проверяются настоящим rustc. В кадрах показаны состояния выбранной строки String.
+
+id = "s1-15-transfer"
+season = 1
+number = 15
+title = "Куда уходит строка при вызове?"
+idea = "Параметр типа String получает владение переданной строкой. Функция может вернуть строку вызывающему коду."
+status = "draft"
+
+[[source]]
+title = "The Rust Programming Language, глава 4.1 «What Is Ownership?» (на английском)"
+url = "https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html"
+
+[[screen]]
+kind = "hook"
+title = "Забрал и не вернул"
+text = "Отдал бирку в печать. Принтер выдал текст, но воспользоваться именем бирки второй раз не получается. Что случилось при вызове функции?"
+mood = "thinking"
+
+[[screen]]
+kind = "explain"
+title = "Параметр становится владельцем"
+text = "Параметр `item` имеет тип `String`. Вызов `print_tag(tag)` перемещает в него строку так же, как присваивание новой переменной."
+code = '''
+fn main() {
+    let tag = String::from("А");
+    print_tag(tag);
+}
+
+fn print_tag(item: String) {
+    println!("{item}");
+}
+'''
+output = "А"
+note = "После выхода из print_tag у вызывающего кода нет этой строки. Сама по себе печать не возвращает владение."
+
+[[screen.frame]]
+line = 2
+source = "let tag = String::from(\"А\");"
+caption = "Строка создана в main."
+owner = "tag"
+value = "А"
+
+[[screen.frame]]
+line = 3
+source = "print_tag(tag);"
+caption = "Входим в print_tag. Аргумент перешёл к параметру item."
+owner = "item"
+value = "А"
+moved = "tag"
+
+[[screen.frame]]
+line = 7
+source = "println!(\"{item}\");"
+caption = "Внутри функции читаем строку через item."
+owner = "item"
+value = "А"
+moved = "tag"
+
+[[screen.frame]]
+line = 8
+source = "}"
+caption = "Функция завершилась без возврата строки. Память строки освобождена."
+
+[[screen]]
+kind = "explain"
+title = "Поставим штамп и вернём"
+text = "Функция `stamp` принимает строку и возвращает String. Запись `mut item` разрешает менять значение параметра внутри функции."
+code = '''
+fn main() {
+    let tag = String::from("А");
+    let ready = stamp(tag);
+    println!("{ready}");
+}
+
+fn stamp(mut item: String) -> String {
+    item.push_str("-7");
+    item
+}
+'''
+output = "А-7"
+note = "В последней строке тела stamp стоит item без точки с запятой. Результат вызова получает новое имя ready."
+
+[[screen.frame]]
+line = 2
+source = "let tag = String::from(\"А\");"
+caption = "Бирка принадлежит tag."
+owner = "tag"
+value = "А"
+
+[[screen.frame]]
+line = 3
+source = "let ready = stamp(tag);"
+caption = "Начинается вызов stamp. Его параметр item получает строку."
+owner = "item"
+value = "А"
+moved = "tag"
+
+[[screen.frame]]
+line = 8
+source = "item.push_str(\"-7\");"
+caption = "Параметр изменяемый. Дописываем номер."
+owner = "item"
+value = "А-7"
+moved = "tag"
+
+[[screen.frame]]
+line = 9
+source = "item"
+caption = "Значение item возвращается в main. Результат вызова получает ready."
+owner = "ready"
+value = "А-7"
+moved = "item"
+
+[[screen.frame]]
+line = 4
+source = "println!(\"{ready}\");"
+caption = "Печатаем результат в main."
+owner = "ready"
+value = "А-7"
+
+[[screen.frame]]
+line = 5
+source = "}"
+caption = "В конце main память освобождается."
+
+[[screen]]
+kind = "explain"
+title = "Передадим копию"
+text = "Чтобы сохранить исходную бирку, можно передать копию. Проверь, какое имя осталось доступно в `main`."
+code = '''
+fn main() {
+    let tag = String::from("А");
+    print_tag(tag.clone());
+    println!("{tag}");
+}
+
+fn print_tag(item: String) {
+    println!("{item}");
+}
+'''
+output = '''
+А
+А
+'''
+note = "Первый раз напечатали копию в print_tag. Второй раз — исходную строку в main."
+
+[[screen]]
+kind = "rubric"
+rubric = "questions"
+title = "Вопросы новичка"
+
+[[screen.say]]
+who = "novice"
+text = "Почему в main у tag нет mut, а в stamp он есть?"
+
+[[screen.say]]
+who = "rusty"
+text = "После передачи у строки другой владелец. Изменять значение нам нужно через параметр `item`."
+
+[[screen.say]]
+who = "novice"
+text = "Можно сразу сохранить результат вызова?"
+
+[[screen.say]]
+who = "rusty"
+text = "Да, именно это делает строка с `let ready`."
+
+[[screen]]
+kind = "choice"
+label = "Что выведет программа"
+question = "Что появится на экране?"
+code = '''
+fn main() {
+    let tag = String::from("А");
+    let ready = stamp(tag);
+    println!("{ready}");
+}
+
+fn stamp(mut item: String) -> String {
+    item.push_str("-7");
+    item
+}
+'''
+output = "А-7"
+explain = "Функция дописывает номер и возвращает изменённую строку."
+
+[[screen.option]]
+text = "А-7"
+correct = true
+
+[[screen.option]]
+text = "А"
+why = "Метод push_str уже выполнился."
+
+[[screen.option]]
+text = "А\nА-7"
+why = "Печать здесь только одна."
+
+[[screen]]
+kind = "choice"
+question = "Что произойдёт при вызове `print_tag(tag)`, если параметр имеет тип String и tag тоже String?"
+explain = "При передаче аргумента String без копирования происходит перемещение."
+
+[[screen.option]]
+text = "Владение перейдёт к параметру"
+correct = true
+
+[[screen.option]]
+text = "Создастся независимая копия"
+why = "Копирование через clone здесь не запрошено."
+
+[[screen.option]]
+text = "Параметр получит число"
+why = "У параметра тип String."
+
+[[screen]]
+kind = "fill"
+question = "Параметр должен принять строку во владение."
+code = '''
+fn main() {
+    let tag = String::from("А");
+    print_tag(tag);
+}
+
+fn print_tag(item: ___) {
+    println!("{item}");
+}
+'''
+options = ["String", "i32", "bool"]
+answer = "String"
+output = "А"
+hint = "Посмотри, что создаёт String::from."
+explain = "Параметр типа String принимает само значение."
+
+[[screen]]
+kind = "spot"
+question = "Где используется имя после передачи строки функции?"
+code = '''
+fn main() {
+    let tag = String::from("А");
+    print_tag(tag);
+    println!("{tag}");
+}
+
+fn print_tag(item: String) {
+    println!("{item}");
+}
+'''
+error = '''
+error[E0382]: borrow of moved value: `tag`
+ --> main.rs:4:16
+  |
+2 |     let tag = String::from("А");
+  |         --- move occurs because `tag` has type `String`, which does not implement the `Copy` trait
+3 |     print_tag(tag);
+  |               --- value moved here
+4 |     println!("{tag}");
+  |                ^^^ value borrowed here after move
+  |
+note: consider changing this parameter type in function `print_tag` to borrow instead if owning the value isn't necessary
+ --> main.rs:7:20
+  |
+7 | fn print_tag(item: String) {
+  |    ---------       ^^^^^^ this parameter takes ownership of the value
+  |    |
+  |    in this function
+help: consider cloning the value if the performance cost is acceptable
+  |
+3 |     print_tag(tag.clone());
+  |                  ++++++++
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0382`.
+'''
+line = 4
+hint = "Смотри на команды после вызова в main."
+explain = "Строка ушла к item. Можно передать копию и сохранить оригинал."
+
+[[screen]]
+kind = "fill"
+question = "Верни изменённую строку в конце функции."
+code = '''
+fn main() {
+    let tag = String::from("А");
+    let ready = stamp(tag);
+    println!("{ready}");
+}
+
+fn stamp(mut item: String) -> String {
+    item.push_str("-7");
+    ___
+}
+'''
+options = ["item", "item;", "tag"]
+answer = "item"
+output = "А-7"
+hint = "Нужен параметр без точки с запятой."
+explain = "Последнее выражение item отдаёт строку вызывающему коду."
+
+[[screen]]
+kind = "write"
+question = "Замени цифру в штампе на 8. Сохрани передачу и возврат строки."
+start = '''
+fn main() {
+    let tag = String::from("А");
+    let ready = stamp(tag);
+    println!("{ready}");
+}
+
+fn stamp(mut item: String) -> String {
+    item.push_str("-7");
+    item
+}
+'''
+answer = '''
+fn main() {
+    let tag = String::from("А");
+    let ready = stamp(tag);
+    println!("{ready}");
+}
+
+fn stamp(mut item: String) -> String {
+    item.push_str("-8");
+    item
+}
+'''
+output = "А-8"
+hint = "Измени текст у push_str внутри stamp."
+explain = "Результат снова получает ready."
+
+[[screen]]
+kind = "summary"
+fact = "Мой штамп возвращает бирку. Теперь осталось научить этому соседнюю мастерскую."

@@ -1,0 +1,137 @@
+id = "s1-36-append"
+season = 1
+number = 36
+title = "Дополнить бирку"
+idea = "Метод push_str дописывает строковый срез в конец изменяемой строки String."
+status = "draft"
+
+[[source]]
+title = "The Rust Programming Language · 8.2 Storing UTF-8 Encoded Text with Strings"
+url = "https://doc.rust-lang.org/book/ch08-02-strings.html"
+
+[[screen]]
+kind = "hook"
+title = "Дополнить бирку"
+text = "Сначала на бирке есть только M. Как добавить диаметр, сохранив букву?"
+mood = "thinking"
+
+[[screen]]
+kind = "explain"
+title = "Кусочек текста"
+text = "Строка tag изменяемая. `push_str` принимает срез `&str`. В кавычках стоит текст «8», поэтому его можно добавить прямо к букве."
+code = '''
+fn main() {
+    let mut tag = String::from("M");
+    tag.push_str("8");
+    println!("{tag}");
+}
+'''
+output = "M8"
+note = "Метод push_str дописывает строковый срез в конец изменяемой строки String."
+
+[[screen]]
+kind = "explain"
+title = "Порядок важен"
+text = "Каждый вызов продолжает строку. Дефис появился потому, что мы сами добавили его в текст."
+code = '''
+fn main() {
+    let mut tag = String::from("M");
+    tag.push_str("8");
+    tag.push_str("-20");
+    println!("{tag}");
+}
+'''
+output = "M8-20"
+note = "Сравни вывод с первым запуском."
+
+[[screen]]
+kind = "choice"
+question = "Как передать текст из двух цифр?"
+explain = "Кавычки делают цифры частью текста."
+
+[[screen.option]]
+text = "\"10\""
+correct = true
+
+[[screen.option]]
+text = "10"
+why = "Кавычки делают цифры частью текста."
+
+[[screen]]
+kind = "fill"
+question = "Допиши строковый срез."
+code = '''
+fn main() {
+    let mut tag = String::from("M");
+    tag.___("8");
+    println!("{tag}");
+}
+'''
+options = ["push_str", "len", "get"]
+answer = "push_str"
+output = "M8"
+hint = "Метод называется push_str."
+explain = "Метод называется push_str."
+
+[[screen]]
+kind = "choice"
+question = "Что напечатает программа?"
+code = '''
+fn main() {
+    let mut tag = String::from("M");
+    tag.push_str("12");
+    println!("{tag}");
+}
+'''
+output = "M12"
+explain = "Начальная буква M сохранилась."
+
+[[screen.option]]
+text = "12"
+why = "Начальная буква M сохранилась."
+
+[[screen.option]]
+text = "M12"
+correct = true
+
+[[screen]]
+kind = "fill"
+question = "Разреши изменение строки."
+code = '''
+fn main() {
+    let ___ tag = String::from("M");
+    tag.push_str("8");
+    tag.push_str("-20");
+    println!("{tag}");
+}
+'''
+options = ["mut", "mod", "ref"]
+answer = "mut"
+output = "M8-20"
+hint = "Понадобится изменяемая переменная."
+explain = "Понадобится изменяемая переменная."
+
+[[screen]]
+kind = "write"
+question = "Замени текст 8 на 6, оставь кавычки."
+start = '''
+fn main() {
+    let mut tag = String::from("M");
+    tag.push_str("8");
+    println!("{tag}");
+}
+'''
+answer = '''
+fn main() {
+    let mut tag = String::from("M");
+    tag.push_str("6");
+    println!("{tag}");
+}
+'''
+output = "M6"
+hint = "Измени аргумент push_str."
+explain = "Получилась маркировка M6."
+
+[[screen]]
+kind = "summary"
+fact = "Пробелы между частями автоматически не добавляются."

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Rusty Bolt</title>
+    <script>
+      // Тема выбирается ещё до того, как экран нарисован. Иначе при запуске
+      // в тёмной теме экран на мгновение вспыхивал бы белым.
+      // Сохранённый выбор лежит в памяти приложения. Если его нет, берём тему системы.
+      // Тот же расчёт повторён в src/lib/settings.svelte.ts.
+      (function () {
+        var theme = "system";
+        try {
+          var saved = JSON.parse(localStorage.getItem("rusty-bolt.settings") || "{}");
+          if (saved.theme === "light" || saved.theme === "dark") theme = saved.theme;
+        } catch (error) {
+          // Память недоступна или в ней мусор: остаёмся на теме системы.
+        }
+        if (theme === "system") {
+          theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.dataset.theme = theme;
+
+        // Дальше — только для Android. Там приложение рисуется на весь экран, и часть
+        // экрана по краям занята системой: полоса с часами, кнопки навигации, вырез
+        // камеры, клавиатура телефона. Размеры этих мест знает только система. Её часть
+        // приложения (MainActivity.kt) даёт странице объект RustyBoltSystem и вызывает
+        // rustyBoltInsets, когда размеры меняются. Числа попадают в переменные
+        // --safe-top, --keyboard-height и другие из src/app.css. На компьютере этого объекта нет.
+        // Рамки внутри страницы превью (iframe) пропускаем: края экрана — не их забота.
+        window.rustyBoltInsets = function (text) {
+          var style = document.documentElement.style;
+          var sides = ["top", "right", "bottom", "left"];
+          var sizes = String(text).split(",");
+          // Пятое число — высота клавиатуры телефона. Пока она открыта, кнопки
+          // навигации спрятаны под ней, и отдельный отступ снизу для них не нужен.
+          var keyboard = parseFloat(sizes[4]) || 0;
+          for (var i = 0; i < sides.length; i++) {
+            var size = parseFloat(sizes[i]) || 0;
+            if (sides[i] === "bottom" && keyboard > 0) size = 0;
+            style.setProperty("--safe-" + sides[i], size + "px");
+          }
+          style.setProperty("--keyboard-height", keyboard + "px");
+        };
+        if (window.RustyBoltSystem && window === window.top) {
+          window.rustyBoltInsets(window.RustyBoltSystem.insets());
+          // Значки в системных полосах должны быть видны на фоне приложения.
+          window.RustyBoltSystem.setDarkTheme(theme === "dark");
+        }
+      })();
+    </script>
+    %sveltekit.head%
+  </head>
+  <body>
+    <div style="display: contents">%sveltekit.body%</div>
+  </body>
+</html>

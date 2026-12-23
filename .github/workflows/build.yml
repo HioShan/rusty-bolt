@@ -1,0 +1,121 @@
+name: Build Rusty Bolt
+
+# Сборка по метке версии или вручную. Релизы здесь не создаются.
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  RUST_VERSION: '1.100.1'
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: '0'
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux
+            runner: ubuntu-24.04
+            file: rusty-bolt-linux-x86_64.AppImage
+          - name: Android
+            runner: ubuntu-24.04
+            file: rusty-bolt-android-arm64-unsigned.apk
+          - name: Windows
+            runner: windows-2025
+            file: rusty-bolt-windows-x86_64.exe
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Check version and install Rust
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "Expected v$version"
+            exit 1
+          fi
+          rustup toolchain install "$RUST_VERSION" --profile minimal --no-self-update
+          rustup override set "$RUST_VERSION"
+          rustc --version
+          npm ci
+
+      - name: Install Linux dependencies
+        if: matrix.name == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev \
+            build-essential curl wget file libxdo-dev libssl-dev \
+            libayatana-appindicator3-dev librsvg2-dev patchelf
+
+      - name: Check the interface, sync, updates and course examples
+        if: matrix.name == 'Linux'
+        run: |
+          npm run check
+          npm run check:updates
+          node scripts/check-sync.mjs
+          node scripts/check-slices.mjs
+          node scripts/check-workshop.mjs
+          cargo test --locked --manifest-path src-tauri/Cargo.toml
+
+      - name: Build AppImage
+        if: matrix.name == 'Linux'
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: '1'
+        run: |
+          npm run tauri build -- --ci --bundles appimage
+          version=$(node -p "require('./package.json').version")
+          cp "src-tauri/target/release/bundle/appimage/Rusty Bolt_${version}_amd64.AppImage" "${{ matrix.file }}"
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        if: matrix.name == 'Android'
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Build unsigned ARM64 APK
+        if: matrix.name == 'Android'
+        run: |
+          rustup target add aarch64-linux-android
+          sdkmanager 'platform-tools' 'platforms;android-37.0' 'build-tools;36.0.0' 'ndk;29.0.14206865'
+          export NDK_HOME="$ANDROID_HOME/ndk/29.0.14206865"
+          export ANDROID_NDK_HOME="$NDK_HOME"
+          npm run tauri android build -- --apk --target aarch64
+          cp src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release-unsigned.apk "${{ matrix.file }}"
+          "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -P 16 4 "${{ matrix.file }}"
+
+      - name: Test Windows and build the x64 installer
+        if: matrix.name == 'Windows'
+        run: |
+          cargo test --locked --lib --manifest-path src-tauri/Cargo.toml
+          npm run build:windows
+          cp "src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/${{ matrix.file }}" "${{ matrix.file }}"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Rusty-Bolt-${{ matrix.name }}-${{ github.sha }}
+          path: ${{ matrix.file }}
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0

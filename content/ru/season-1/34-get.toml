@@ -1,0 +1,160 @@
+id = "s1-34-get"
+season = 1
+number = 34
+title = "Есть ли такой ящик?"
+idea = "Индексы начинаются с нуля. Метод get возвращает ссылку внутри Some или None."
+status = "draft"
+
+[[source]]
+title = "The Rust Programming Language · 8.1 Storing Lists of Values with Vectors"
+url = "https://doc.rust-lang.org/book/ch08-01-vectors.html"
+
+[[source]]
+title = "The Rust Programming Language · 4.2 References and Borrowing"
+url = "https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html"
+
+[[screen]]
+kind = "hook"
+title = "Есть ли такой ящик?"
+text = "На полке три ящика. Что если человек попросил четвёртый?"
+mood = "thinking"
+
+[[screen]]
+kind = "explain"
+title = "Номер позиции"
+text = "**Индекс** (index) первого элемента равен 0. Поэтому `get(1)` находит второе число. В Some лежит ссылка. **Разыменование** (dereferencing) `*value` здесь даёт само целое число."
+code = '''
+fn main() {
+    let bins = vec![4, 7, 9];
+    let n = match bins.get(1) {
+        Some(value) => *value,
+        None => -1,
+    };
+    println!("{n}");
+}
+'''
+output = "7"
+note = "Индексы начинаются с нуля. Метод get возвращает ссылку внутри Some или None."
+
+[[screen]]
+kind = "explain"
+title = "За краем"
+text = "Есть индексы 0, 1 и 2. Для индекса 3 получаем None. Ответ −1 выбирает наша ветка match."
+code = '''
+fn main() {
+    let bins = vec![4, 7, 9];
+    let n = match bins.get(3) {
+        Some(value) => *value,
+        None => -1,
+    };
+    println!("{n}");
+}
+'''
+output = "-1"
+note = "Сравни вывод с первым запуском."
+
+[[screen]]
+kind = "choice"
+question = "Что вернёт get для отсутствующего индекса?"
+explain = "Ничего не найдено, поэтому ссылки нет."
+
+[[screen.option]]
+text = "None"
+correct = true
+
+[[screen.option]]
+text = "Some(0)"
+why = "Ничего не найдено, поэтому ссылки нет."
+
+[[screen]]
+kind = "fill"
+question = "Выбери второй ящик."
+code = '''
+fn main() {
+    let bins = vec![4, 7, 9];
+    let n = match bins.get(___) {
+        Some(value) => *value,
+        None => -1,
+    };
+    println!("{n}");
+}
+'''
+options = ["1", "2", "0"]
+answer = "1"
+output = "7"
+hint = "Первый индекс равен нулю."
+explain = "Первый индекс равен нулю."
+
+[[screen]]
+kind = "choice"
+question = "Что напечатает программа?"
+code = '''
+fn main() {
+    let bins = vec![4, 7, 9];
+    let n = match bins.get(0) {
+        Some(value) => *value,
+        None => -1,
+    };
+    println!("{n}");
+}
+'''
+output = "4"
+explain = "На первой позиции стоит 4."
+
+[[screen.option]]
+text = "7"
+why = "На первой позиции стоит 4."
+
+[[screen.option]]
+text = "4"
+correct = true
+
+[[screen]]
+kind = "fill"
+question = "Разбери найденное значение."
+code = '''
+fn main() {
+    let bins = vec![4, 7, 9];
+    let n = match bins.get(3) {
+        ___(value) => *value,
+        None => -1,
+    };
+    println!("{n}");
+}
+'''
+options = ["Some", "Option", "None"]
+answer = "Some"
+output = "-1"
+hint = "Ссылка приходит внутри Some."
+explain = "Ссылка приходит внутри Some."
+
+[[screen]]
+kind = "write"
+question = "Прочитай последний элемент этого списка."
+start = '''
+fn main() {
+    let bins = vec![4, 7, 9];
+    let n = match bins.get(1) {
+        Some(value) => *value,
+        None => -1,
+    };
+    println!("{n}");
+}
+'''
+answer = '''
+fn main() {
+    let bins = vec![4, 7, 9];
+    let n = match bins.get(2) {
+        Some(value) => *value,
+        None => -1,
+    };
+    println!("{n}");
+}
+'''
+output = "9"
+hint = "Для трёх элементов последний индекс равен 2."
+explain = "Последнее значение равно 9."
+
+[[screen]]
+kind = "summary"
+fact = "Индекс, равный длине, уже за краем."

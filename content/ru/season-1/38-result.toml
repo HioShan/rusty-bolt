@@ -1,0 +1,209 @@
+id = "s1-38-result"
+season = 1
+number = 38
+title = "Принять или отклонить?"
+idea = "`Result<T, E>` хранит успешное значение в Ok или ошибку в Err. T и E обозначают их типы."
+status = "draft"
+
+[[source]]
+title = "The Rust Programming Language · 9.2 Recoverable Errors with Result"
+url = "https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html"
+
+[[source]]
+title = "The Rust Programming Language · 6.2 The match Control Flow Construct"
+url = "https://doc.rust-lang.org/book/ch06-02-match.html"
+
+[[screen]]
+kind = "hook"
+title = "Принять или отклонить?"
+text = "В ведомости стоит −4. На склад такое число не примем. Как сообщить вызывающему коду, что случилось?"
+mood = "thinking"
+
+[[screen]]
+kind = "explain"
+title = "Два исхода"
+text = "**Результат операции** (Result) похож на Option, но позволяет передать причину ошибки. В `Result<i32, i32>` первый `i32` — тип значения при успехе, второй — тип ошибки. В нашем примере Err несёт неверное количество. Знак `_` в образце игнорирует содержимое."
+code = '''
+fn accept(count: i32) -> Result<i32, i32> {
+    if count < 0 {
+        Err(count)
+    } else {
+        Ok(count)
+    }
+}
+
+fn main() {
+    let n = match accept(8) {
+        Ok(value) => value,
+        Err(_) => 0,
+    };
+    println!("{n}");
+}
+'''
+output = "8"
+note = "`Result<T, E>` хранит успешное значение в Ok или ошибку в Err. T и E обозначают их типы."
+
+[[screen]]
+kind = "explain"
+title = "Ошибка как значение"
+text = "Функция вернула Err с числом −4. Ветка `Err(_)` решила засчитать ноль. Программа продолжила работу. Печатать 0 при ошибке — решение нашей программы."
+code = '''
+fn accept(count: i32) -> Result<i32, i32> {
+    if count < 0 {
+        Err(count)
+    } else {
+        Ok(count)
+    }
+}
+
+fn main() {
+    let n = match accept(-4) {
+        Ok(value) => value,
+        Err(_) => 0,
+    };
+    println!("{n}");
+}
+'''
+output = "0"
+note = "Сравни вывод с первым запуском."
+
+[[screen]]
+kind = "choice"
+question = "Какой результат вернёт accept(-2)?"
+explain = "Отрицательное количество возвращается внутри Err."
+
+[[screen.option]]
+text = "Err(-2)"
+correct = true
+
+[[screen.option]]
+text = "Ok(0)"
+why = "Отрицательное количество возвращается внутри Err."
+
+[[screen]]
+kind = "fill"
+question = "Верни успешный результат."
+code = '''
+fn accept(count: i32) -> Result<i32, i32> {
+    if count < 0 {
+        Err(count)
+    } else {
+        ___(count)
+    }
+}
+
+fn main() {
+    let n = match accept(8) {
+        Ok(value) => value,
+        Err(_) => 0,
+    };
+    println!("{n}");
+}
+'''
+options = ["Ok", "Some", "None"]
+answer = "Ok"
+output = "8"
+hint = "Успех в Result обозначает Ok."
+explain = "Успех в Result обозначает Ok."
+
+[[screen]]
+kind = "choice"
+question = "Что напечатает программа?"
+code = '''
+fn accept(count: i32) -> Result<i32, i32> {
+    if count < 0 {
+        Err(count)
+    } else {
+        Ok(count)
+    }
+}
+
+fn main() {
+    let n = match accept(-9) {
+        Ok(value) => value,
+        Err(_) => 0,
+    };
+    println!("{n}");
+}
+'''
+output = "0"
+explain = "Ветка ошибки возвращает 0."
+
+[[screen.option]]
+text = "-9"
+why = "Ветка ошибки возвращает 0."
+
+[[screen.option]]
+text = "0"
+correct = true
+
+[[screen]]
+kind = "fill"
+question = "Обработай ошибку в match."
+code = '''
+fn accept(count: i32) -> Result<i32, i32> {
+    if count < 0 {
+        Err(count)
+    } else {
+        Ok(count)
+    }
+}
+
+fn main() {
+    let n = match accept(-4) {
+        Ok(value) => value,
+        ___(_) => 0,
+    };
+    println!("{n}");
+}
+'''
+options = ["Err", "None", "Ok"]
+answer = "Err"
+output = "0"
+hint = "Образец Err(_) подходит для любой ошибки здесь."
+explain = "Образец Err(_) подходит для любой ошибки здесь."
+
+[[screen]]
+kind = "write"
+question = "В ветке ошибки замени 0 на −1. Сохрани входное число."
+start = '''
+fn accept(count: i32) -> Result<i32, i32> {
+    if count < 0 {
+        Err(count)
+    } else {
+        Ok(count)
+    }
+}
+
+fn main() {
+    let n = match accept(8) {
+        Ok(value) => value,
+        Err(_) => 0,
+    };
+    println!("{n}");
+}
+'''
+answer = '''
+fn accept(count: i32) -> Result<i32, i32> {
+    if count < 0 {
+        Err(count)
+    } else {
+        Ok(count)
+    }
+}
+
+fn main() {
+    let n = match accept(8) {
+        Ok(value) => value,
+        Err(_) => -1,
+    };
+    println!("{n}");
+}
+'''
+output = "8"
+hint = "Меняй результат после => в ветке Err."
+explain = "При успешном вызове по-прежнему получаем 8."
+
+[[screen]]
+kind = "summary"
+fact = "В программе можно обработать ошибку и перейти к следующей партии."

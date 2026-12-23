@@ -1,0 +1,15 @@
+{
+  "first-lesson": { "title": "First turn", "about": "Complete your first lesson" },
+  "own-code": { "title": "Handmade", "about": "Solve a Write code exercise without skipping it" },
+  "clean-run": { "title": "Clean threads", "about": "Solve every exercise in a lesson on your first try" },
+  "two-a-day": { "title": "Picking up speed", "about": "Complete two different lessons in one day" },
+  "again": { "title": "Tighten the nuts", "about": "Complete a lesson you’ve finished before" },
+  "streak-3": { "title": "Three in a row", "about": "Study for three days in a row" },
+  "streak-7": { "title": "A rust-free week", "about": "Study for seven days in a row" },
+  "streak-30": { "title": "Stainless steel", "about": "Study for 30 days in a row" },
+  "comeback": { "title": "Shake off the rust", "about": "Return to studying after a break of at least a week" },
+  "project-0": { "title": "First project", "about": "Finish the Season 0 mini-project without skipping a step" },
+  "season-0": { "title": "From scratch", "about": "Complete every lesson in Season 0" },
+  "project-1": { "title": "Warehouse manager", "about": "Finish the Season 1 mini-project without skipping a step" },
+  "season-1": { "title": "Off to a flying start", "about": "Complete every lesson in Season 1" }
+}

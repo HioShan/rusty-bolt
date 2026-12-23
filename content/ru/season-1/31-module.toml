@@ -1,0 +1,178 @@
+id = "s1-31-module"
+season = 1
+number = 31
+title = "Отдел склада"
+idea = "Модули группируют код. Путь к функции внутри модуля можно записать через `::`."
+status = "draft"
+
+[[source]]
+title = "The Rust Programming Language · 7.1 Packages and Crates"
+url = "https://doc.rust-lang.org/book/ch07-01-packages-and-crates.html"
+
+[[source]]
+title = "The Rust Programming Language · 7.2 Control Scope and Privacy with Modules"
+url = "https://doc.rust-lang.org/book/ch07-02-defining-modules-to-control-scope-and-privacy.html"
+
+[[source]]
+title = "The Rust Programming Language · 7.3 Paths for Referring to an Item in the Module Tree"
+url = "https://doc.rust-lang.org/book/ch07-03-paths-for-referring-to-an-item-in-the-module-tree.html"
+
+[[screen]]
+kind = "hook"
+title = "Отдел склада"
+text = "Расчёты склада и печать чеков растут. Отведём складу своё место в программе."
+mood = "thinking"
+
+[[screen]]
+kind = "explain"
+title = "Свой модуль"
+text = "**Модуль** (module) объявляют через `mod`. Здесь он называется stock. Внутри него функция pairs считает детали в парах. По умолчанию она закрыта. `pub` открывает её для вызова из родительского модуля, где находится main."
+code = '''
+mod stock {
+    pub fn pairs(n: i32) -> i32 {
+        n * 2
+    }
+}
+
+fn main() {
+    let n = stock::pairs(3);
+    println!("{n}");
+}
+'''
+output = "6"
+note = "Модули группируют код. Путь к функции внутри модуля можно записать через `::`."
+
+[[screen]]
+kind = "explain"
+title = "Путь к функции"
+text = "В `stock::pairs(5)` путь ведёт от модуля stock к функции pairs. Число 5 — её аргумент. Всё это пока в одном файле."
+code = '''
+mod stock {
+    pub fn pairs(n: i32) -> i32 {
+        n * 2
+    }
+}
+
+fn main() {
+    let n = stock::pairs(5);
+    println!("{n}");
+}
+'''
+output = "10"
+note = "Сравни вывод с первым запуском."
+
+[[screen]]
+kind = "choice"
+question = "Что делает pub перед fn?"
+explain = "Вызов написан в main. Ключевое слово pub управляет видимостью."
+
+[[screen.option]]
+text = "Открывает функцию"
+correct = true
+
+[[screen.option]]
+text = "Вызывает функцию"
+why = "Вызов написан в main. Ключевое слово pub управляет видимостью."
+
+[[screen]]
+kind = "fill"
+question = "Объяви модуль stock."
+code = '''
+___ stock {
+    pub fn pairs(n: i32) -> i32 {
+        n * 2
+    }
+}
+
+fn main() {
+    let n = stock::pairs(3);
+    println!("{n}");
+}
+'''
+options = ["mod", "fn", "let"]
+answer = "mod"
+output = "6"
+hint = "Перед именем модуля пишут mod."
+explain = "Перед именем модуля пишут mod."
+
+[[screen]]
+kind = "choice"
+question = "Что напечатает программа?"
+code = '''
+mod stock {
+    pub fn pairs(n: i32) -> i32 {
+        n * 2
+    }
+}
+
+fn main() {
+    let n = stock::pairs(7);
+    println!("{n}");
+}
+'''
+output = "14"
+explain = "В семи парах 14 деталей."
+
+[[screen.option]]
+text = "7"
+why = "В семи парах 14 деталей."
+
+[[screen.option]]
+text = "14"
+correct = true
+
+[[screen]]
+kind = "fill"
+question = "Заверши путь к pairs."
+code = '''
+mod stock {
+    pub fn pairs(n: i32) -> i32 {
+        n * 2
+    }
+}
+
+fn main() {
+    let n = stock___pairs(5);
+    println!("{n}");
+}
+'''
+options = ["::", ".", "=>"]
+answer = "::"
+output = "10"
+hint = "Части пути разделяют два двоеточия."
+explain = "Части пути разделяют два двоеточия."
+
+[[screen]]
+kind = "write"
+question = "Передай в pairs число 4."
+start = '''
+mod stock {
+    pub fn pairs(n: i32) -> i32 {
+        n * 2
+    }
+}
+
+fn main() {
+    let n = stock::pairs(3);
+    println!("{n}");
+}
+'''
+answer = '''
+mod stock {
+    pub fn pairs(n: i32) -> i32 {
+        n * 2
+    }
+}
+
+fn main() {
+    let n = stock::pairs(4);
+    println!("{n}");
+}
+'''
+output = "8"
+hint = "Измени аргумент в main."
+explain = "Склад посчитал четыре пары."
+
+[[screen]]
+kind = "summary"
+fact = "Файл один, а у склада уже свой адрес."

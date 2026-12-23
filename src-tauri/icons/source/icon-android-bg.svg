@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <clipPath id="head"><path d="M40,116 V56 Q40,52.5 42.2,50 L54.6,38.3 Q57,36 60.4,36 H179.6 Q183,36 185.4,38.3 L197.8,50 Q200,52.5 200,56 V116 Q200,124 192,124 H48 Q40,124 40,116 Z"/></clipPath>
+    <clipPath id="shank"><path d="M93,134 L93,146 Q83,153 93,160 Q83,167 93,174 Q83,181 93,188 Q83,195 93,202 Q83,209 93,216 Q83,223 93,230 L101,245 Q102,248 106,248 L134,248 Q138,248 139,245 L147,223 Q157,216 147,209 Q157,202 147,195 Q157,188 147,181 Q157,174 147,167 Q157,160 147,153 Q157,146 147,139 L147,134 Z"/></clipPath>
+    <clipPath id="nut"><path d="M70,177 L76,171 H164 L170,177 V195 L164,201 H76 L70,195 Z"/></clipPath>
+    <clipPath id="eye"><ellipse rx="15.5" ry="17.5"/></clipPath>
+    <linearGradient id="shank-fill" gradientUnits="userSpaceOnUse" x1="88" x2="152" y1="0" y2="0">
+      <stop offset="0" stop-color="#BAC4CF"/><stop offset="0.24" stop-color="#E6EBF0"/>
+      <stop offset="0.55" stop-color="#AAB5C1"/><stop offset="1" stop-color="#7B8998"/>
+    </linearGradient>
+    <linearGradient id="flange-fill" gradientUnits="userSpaceOnUse" x1="54" x2="186" y1="0" y2="0">
+      <stop offset="0" stop-color="#B4BEC9"/><stop offset="0.22" stop-color="#DAE0E7"/>
+      <stop offset="0.55" stop-color="#A3AFBC"/><stop offset="1" stop-color="#6F7D8C"/>
+    </linearGradient>
+    <linearGradient id="cone-fill" gradientUnits="userSpaceOnUse" x1="40" x2="200" y1="0" y2="0">
+      <stop offset="0" stop-color="#E9EEF2"/><stop offset="0.26" stop-color="#FCFDFE"/>
+      <stop offset="0.6" stop-color="#D3DAE2"/><stop offset="1" stop-color="#97A4B2"/>
+    </linearGradient>
+    <linearGradient id="glint" gradientUnits="userSpaceOnUse" x1="86" x2="154" y1="0" y2="0">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.35"/><stop offset="0.22" stop-color="#FFFFFF" stop-opacity="1"/>
+      <stop offset="0.72" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="tile-fill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#EB7A3C"/><stop offset="1" stop-color="#BC4813"/>
+    </linearGradient>
+    <radialGradient id="tile-glow" gradientUnits="userSpaceOnUse" cx="512" cy="380" r="620">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.2"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+    <rect width="1024" height="1024" fill="url(#tile-fill)"/>
+    <rect width="1024" height="1024" fill="url(#tile-glow)"/>
+</svg>

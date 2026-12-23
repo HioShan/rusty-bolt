@@ -1,0 +1,188 @@
+id = "s1-32-use"
+season = 1
+number = 32
+title = "Короткий путь с use"
+idea = "`use` вводит имя в текущую область видимости."
+status = "draft"
+
+[[source]]
+title = "The Rust Programming Language · 7.3 Paths for Referring to an Item in the Module Tree"
+url = "https://doc.rust-lang.org/book/ch07-03-paths-for-referring-to-an-item-in-the-module-tree.html"
+
+[[source]]
+title = "The Rust Programming Language · 7.4 Bringing Paths Into Scope with the use Keyword"
+url = "https://doc.rust-lang.org/book/ch07-04-bringing-paths-into-scope-with-the-use-keyword.html"
+
+[[screen]]
+kind = "hook"
+title = "Короткий путь с use"
+text = "Каждый раз писать длинный путь? Давай один раз укажем, откуда взялась функция."
+mood = "thinking"
+
+[[screen]]
+kind = "explain"
+title = "Одно имя, два вызова"
+text = "**Область видимости** (scope) определяет, где можно пользоваться именем. Здесь `use stock::pairs;` позволяет в main вызывать pairs по короткому имени."
+code = '''
+mod stock {
+    pub fn pairs(n: i32) -> i32 {
+        n * 2
+    }
+}
+
+use stock::pairs;
+
+fn main() {
+    let n = pairs(3) + pairs(2);
+    println!("{n}");
+}
+'''
+output = "10"
+note = "`use` вводит имя в текущую область видимости."
+
+[[screen]]
+kind = "explain"
+title = "Дать другое имя"
+text = "Через `as` можно дать функции местное имя packs. Меняем и оба вызова. Функция внутри stock сохранила имя pairs."
+code = '''
+mod stock {
+    pub fn pairs(n: i32) -> i32 {
+        n * 2
+    }
+}
+
+use stock::pairs as packs;
+
+fn main() {
+    let n = packs(3) + packs(2);
+    println!("{n}");
+}
+'''
+output = "10"
+note = "Сравни вывод с первым запуском."
+
+[[screen]]
+kind = "choice"
+question = "Сколько раз сама строка use вызывает функцию?"
+explain = "Вызовы находятся в выражении с плюсом."
+
+[[screen.option]]
+text = "0"
+correct = true
+
+[[screen.option]]
+text = "1"
+why = "Вызовы находятся в выражении с плюсом."
+
+[[screen]]
+kind = "fill"
+question = "Подключи короткое имя."
+code = '''
+mod stock {
+    pub fn pairs(n: i32) -> i32 {
+        n * 2
+    }
+}
+
+___ stock::pairs;
+
+fn main() {
+    let n = pairs(3) + pairs(2);
+    println!("{n}");
+}
+'''
+options = ["use", "mod", "let"]
+answer = "use"
+output = "10"
+hint = "Здесь нужен use с путём."
+explain = "Здесь нужен use с путём."
+
+[[screen]]
+kind = "choice"
+question = "Что напечатает программа?"
+code = '''
+mod stock {
+    pub fn pairs(n: i32) -> i32 {
+        n * 2
+    }
+}
+
+use stock::pairs;
+
+fn main() {
+    let n = pairs(3) + pairs(4);
+    println!("{n}");
+}
+'''
+output = "14"
+explain = "Шесть плюс восемь дают четырнадцать."
+
+[[screen.option]]
+text = "7"
+why = "Шесть плюс восемь дают четырнадцать."
+
+[[screen.option]]
+text = "14"
+correct = true
+
+[[screen]]
+kind = "fill"
+question = "Дай функции имя packs."
+code = '''
+mod stock {
+    pub fn pairs(n: i32) -> i32 {
+        n * 2
+    }
+}
+
+use stock::pairs ___ packs;
+
+fn main() {
+    let n = packs(3) + packs(2);
+    println!("{n}");
+}
+'''
+options = ["as", "in", "for"]
+answer = "as"
+output = "10"
+hint = "Между путём и новым именем ставят as."
+explain = "Между путём и новым именем ставят as."
+
+[[screen]]
+kind = "write"
+question = "Во втором вызове передай 5."
+start = '''
+mod stock {
+    pub fn pairs(n: i32) -> i32 {
+        n * 2
+    }
+}
+
+use stock::pairs;
+
+fn main() {
+    let n = pairs(3) + pairs(2);
+    println!("{n}");
+}
+'''
+answer = '''
+mod stock {
+    pub fn pairs(n: i32) -> i32 {
+        n * 2
+    }
+}
+
+use stock::pairs;
+
+fn main() {
+    let n = pairs(3) + pairs(5);
+    println!("{n}");
+}
+'''
+output = "16"
+hint = "Найди второе слагаемое."
+explain = "Первый вызов дал 6, второй 10."
+
+[[screen]]
+kind = "summary"
+fact = "Новое имя действует там, где его ввели."

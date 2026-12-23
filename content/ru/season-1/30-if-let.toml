@@ -1,0 +1,156 @@
+id = "s1-30-if-let"
+season = 1
+number = 30
+title = "Один нужный вариант"
+idea = "`if let` выполняет блок, когда значение подходит под образец."
+status = "draft"
+
+[[source]]
+title = "The Rust Programming Language · 6.3 Concise Control Flow with if let and let...else"
+url = "https://doc.rust-lang.org/book/ch06-03-if-let.html"
+
+[[screen]]
+kind = "hook"
+title = "Один нужный вариант"
+text = "Хочу вывести остаток, только если его передали. Как получить само число прямо в условии?"
+mood = "thinking"
+
+[[screen]]
+kind = "explain"
+title = "Проверить и извлечь"
+text = "Слева от `=` стоит образец `Some(n)`. Справа то, что мы проверяем. Число становится доступно как n внутри первого блока."
+code = '''
+fn main() {
+    let stock = Some(6);
+    if let Some(n) = stock {
+        println!("{n}");
+    } else {
+        println!("0");
+    }
+}
+'''
+output = "6"
+note = "`if let` выполняет блок, когда значение подходит под образец."
+
+[[screen]]
+kind = "explain"
+title = "Запасной ответ"
+text = "Когда образец не подходит, выполняется else. Без else при несовпадении весь блок пропускается. Для None явно указали тип, чтобы Rust знал, какое число мы ждём."
+code = '''
+fn main() {
+    let stock: Option<i32> = None;
+    if let Some(n) = stock {
+        println!("{n}");
+    } else {
+        println!("0");
+    }
+}
+'''
+output = "0"
+note = "Сравни вывод с первым запуском."
+
+[[screen]]
+kind = "choice"
+question = "Где доступно n из образца?"
+explain = "При несовпадении значения для n нет."
+
+[[screen.option]]
+text = "В первом блоке"
+correct = true
+
+[[screen.option]]
+text = "В обоих блоках"
+why = "При несовпадении значения для n нет."
+
+[[screen]]
+kind = "fill"
+question = "Допиши проверку с образцом."
+code = '''
+fn main() {
+    let stock = Some(6);
+    if ___ Some(n) = stock {
+        println!("{n}");
+    } else {
+        println!("0");
+    }
+}
+'''
+options = ["let", "match", "fn"]
+answer = "let"
+output = "6"
+hint = "Конструкция начинается с if let."
+explain = "Конструкция начинается с if let."
+
+[[screen]]
+kind = "choice"
+question = "Что напечатает программа?"
+code = '''
+fn main() {
+    let stock = Some(2);
+    if let Some(n) = stock {
+        println!("{n}");
+    } else {
+        println!("0");
+    }
+}
+'''
+output = "2"
+explain = "Образец подходит и n равно двум."
+
+[[screen.option]]
+text = "0"
+why = "Образец подходит и n равно двум."
+
+[[screen.option]]
+text = "2"
+correct = true
+
+[[screen]]
+kind = "fill"
+question = "Добавь запасную ветку."
+code = '''
+fn main() {
+    let stock: Option<i32> = None;
+    if let Some(n) = stock {
+        println!("{n}");
+    } ___ {
+        println!("0");
+    }
+}
+'''
+options = ["else", "then", "None"]
+answer = "else"
+output = "0"
+hint = "После первого блока стоит else."
+explain = "После первого блока стоит else."
+
+[[screen]]
+kind = "write"
+question = "Передай через Some число 14."
+start = '''
+fn main() {
+    let stock = Some(6);
+    if let Some(n) = stock {
+        println!("{n}");
+    } else {
+        println!("0");
+    }
+}
+'''
+answer = '''
+fn main() {
+    let stock = Some(14);
+    if let Some(n) = stock {
+        println!("{n}");
+    } else {
+        println!("0");
+    }
+}
+'''
+output = "14"
+hint = "Меняй значение stock."
+explain = "Первый блок получает новое число."
+
+[[screen]]
+kind = "summary"
+fact = "Если важны все случаи, match поможет не забыть ни один."

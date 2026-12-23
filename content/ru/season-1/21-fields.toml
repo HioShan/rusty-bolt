@@ -1,0 +1,194 @@
+id = "s1-21-fields"
+season = 1
+number = 21
+title = "Новый размер"
+idea = "Чтобы изменить поле после создания экземпляра, объяви переменную через `let mut` и присвой новое значение через точку."
+status = "draft"
+
+[[source]]
+title = "The Rust Programming Language, глава 5.1 «Defining and Instantiating Structs» (на английском)"
+url = "https://doc.rust-lang.org/book/ch05-01-defining-structs.html"
+
+[[screen]]
+kind = "hook"
+title = "Новый размер"
+text = "Заказчик попросил укоротить болт на 5 миллиметров. Диаметр трогать нельзя. Как обновить только длину?"
+mood = "thinking"
+
+[[screen]]
+kind = "explain"
+title = "Правка одного поля"
+text = "Объяви переменную через `let mut`. Изменяемым становится весь экземпляр. Для записи выбери поле через точку и поставь новое значение после знака равенства."
+code = '''
+struct Bolt {
+    diameter: i32,
+    length: i32,
+}
+
+fn main() {
+    let mut bolt = Bolt { diameter: 6, length: 20 };
+    bolt.length = 15;
+    let d = bolt.diameter;
+    let l = bolt.length;
+    println!("{d} × {l}");
+}
+'''
+output = "6 × 15"
+note = "Команда `bolt.length = 15;` меняет только длину. Диаметр остаётся равным 6."
+
+[[screen]]
+kind = "explain"
+title = "Сначала читаем, потом записываем"
+text = "Справа от знака равенства можно использовать прежнее значение поля. Прочитаем длину, вычтем 5 и запишем результат в то же поле."
+code = '''
+struct Bolt {
+    diameter: i32,
+    length: i32,
+}
+
+fn main() {
+    let mut bolt = Bolt { diameter: 6, length: 20 };
+    bolt.length = bolt.length - 5;
+    let d = bolt.diameter;
+    let l = bolt.length;
+    println!("{d} × {l}");
+}
+'''
+output = "6 × 15"
+note = "Попробуй мысленно заменить исходные 20 на 30. Какую длину увидишь на бирке?"
+
+[[screen]]
+kind = "choice"
+question = "Где нужно написать mut, чтобы менять длину после создания болта?"
+explain = "Изменяемой объявляют переменную со всем экземпляром."
+
+[[screen.option]]
+text = "В let mut bolt"
+correct = true
+
+[[screen.option]]
+text = "Перед length внутри struct"
+why = "Отдельные поля так пометить нельзя."
+
+[[screen.option]]
+text = "Перед struct"
+why = "Структура описывает тип. Изменяемость задаём при объявлении переменной."
+
+[[screen]]
+kind = "fill"
+question = "Разреши изменить длину болта."
+code = '''
+struct Bolt {
+    diameter: i32,
+    length: i32,
+}
+
+fn main() {
+    let ___ bolt = Bolt { diameter: 6, length: 20 };
+    bolt.length = 15;
+    let d = bolt.diameter;
+    let l = bolt.length;
+    println!("{d} × {l}");
+}
+'''
+options = ["fn", "let", "mut"]
+answer = "mut"
+output = "6 × 15"
+hint = "Нужно слово между let и именем переменной."
+explain = "Теперь в поле можно записать новое значение."
+
+[[screen]]
+kind = "choice"
+question = "Что станет с диаметром 6 после команды `bolt.length = 12;`?"
+explain = "Команда записала новое значение только в length."
+
+[[screen.option]]
+text = "Станет 12"
+why = "Число 12 записали в поле длины."
+
+[[screen.option]]
+text = "Станет 0"
+why = "Остальные поля сохраняют значения."
+
+[[screen.option]]
+text = "Останется 6"
+correct = true
+
+[[screen]]
+kind = "fill"
+question = "Запиши новый диаметр 8. Сохрани длину 20."
+code = '''
+struct Bolt {
+    diameter: i32,
+    length: i32,
+}
+
+fn main() {
+    let mut bolt = Bolt { diameter: 6, length: 20 };
+    ___
+    let d = bolt.diameter;
+    let l = bolt.length;
+    println!("{d} × {l}");
+}
+'''
+options = ["bolt.length = 8;", "bolt.diameter = 8;", "bolt.diameter = 20;"]
+answer = "bolt.diameter = 8;"
+output = "8 × 20"
+hint = "Выбери поле diameter и нужное число."
+explain = "Поле diameter получило новое значение."
+
+[[screen]]
+kind = "choice"
+question = "Длина была 30. Что запишет команда `bolt.length = bolt.length - 5;`?"
+explain = "Справа вычисляется 30 минус 5."
+
+[[screen.option]]
+text = "5"
+why = "Столько вычитаем из длины."
+
+[[screen.option]]
+text = "25"
+correct = true
+
+[[screen.option]]
+text = "30"
+why = "Это значение до вычитания."
+
+[[screen]]
+kind = "write"
+question = "Укороти болт на 3 вместо 5. Замени только число в вычитании."
+start = '''
+struct Bolt {
+    diameter: i32,
+    length: i32,
+}
+
+fn main() {
+    let mut bolt = Bolt { diameter: 6, length: 20 };
+    bolt.length = bolt.length - 5;
+    let d = bolt.diameter;
+    let l = bolt.length;
+    println!("{d} × {l}");
+}
+'''
+answer = '''
+struct Bolt {
+    diameter: i32,
+    length: i32,
+}
+
+fn main() {
+    let mut bolt = Bolt { diameter: 6, length: 20 };
+    bolt.length = bolt.length - 3;
+    let d = bolt.diameter;
+    let l = bolt.length;
+    println!("{d} × {l}");
+}
+'''
+output = "6 × 17"
+hint = "Найди число после минуса."
+explain = "От исходной длины 20 осталось 17."
+
+[[screen]]
+kind = "summary"
+fact = "Бирка обновилась. В лаборатории «Сборка болта» попробуй подобрать деталь сразу по двум размерам."

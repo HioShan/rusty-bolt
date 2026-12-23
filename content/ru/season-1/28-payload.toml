@@ -1,0 +1,209 @@
+id = "s1-28-payload"
+season = 1
+number = 28
+title = "Что внутри посылки?"
+idea = "Вариант перечисления может хранить данные. Ветка match даёт им локальное имя."
+status = "draft"
+
+[[source]]
+title = "The Rust Programming Language · 6.1 Defining an Enum"
+url = "https://doc.rust-lang.org/book/ch06-01-defining-an-enum.html"
+
+[[source]]
+title = "The Rust Programming Language · 6.2 The match Control Flow Construct"
+url = "https://doc.rust-lang.org/book/ch06-02-match.html"
+
+[[screen]]
+kind = "hook"
+title = "Что внутри посылки?"
+text = "На пустой коробке нет числа. На запечатанной есть количество болтов. Уместим оба случая в одном типе."
+mood = "thinking"
+
+[[screen]]
+kind = "explain"
+title = "Вариант с числом"
+text = "Запись `Packed(i32)` задаёт тип содержимого. При создании `Parcel::Packed(8)` кладём туда число 8. В образце `Packed(count)` получаем это число под именем count."
+code = '''
+enum Parcel { Empty, Packed(i32) }
+
+fn size(p: Parcel) -> i32 {
+    match p {
+        Parcel::Empty => 0,
+        Parcel::Packed(count) => count,
+    }
+}
+
+fn main() {
+    let a = size(Parcel::Empty);
+    let b = size(Parcel::Packed(8));
+    let n = a + b;
+    println!("{n}");
+}
+'''
+output = "8"
+note = "Вариант перечисления может хранить данные. Ветка match даёт им локальное имя."
+
+[[screen]]
+kind = "explain"
+title = "Две партии"
+text = "Имя count действует в своей ветке. Теперь она удваивает содержимое. Для Empty по-прежнему получаем 0."
+code = '''
+enum Parcel { Empty, Packed(i32) }
+
+fn size(p: Parcel) -> i32 {
+    match p {
+        Parcel::Empty => 0,
+        Parcel::Packed(count) => count * 2,
+    }
+}
+
+fn main() {
+    let a = size(Parcel::Empty);
+    let b = size(Parcel::Packed(8));
+    let n = a + b;
+    println!("{n}");
+}
+'''
+output = "16"
+note = "Сравни вывод с первым запуском."
+
+[[screen]]
+kind = "choice"
+question = "Как создать посылку с четырьмя деталями?"
+explain = "Данные предусмотрены у Packed."
+
+[[screen.option]]
+text = "Parcel::Packed(4)"
+correct = true
+
+[[screen.option]]
+text = "Parcel::Empty(4)"
+why = "Данные предусмотрены у Packed."
+
+[[screen]]
+kind = "fill"
+question = "Укажи тип количества."
+code = '''
+enum Parcel { Empty, Packed(___) }
+
+fn size(p: Parcel) -> i32 {
+    match p {
+        Parcel::Empty => 0,
+        Parcel::Packed(count) => count,
+    }
+}
+
+fn main() {
+    let a = size(Parcel::Empty);
+    let b = size(Parcel::Packed(8));
+    let n = a + b;
+    println!("{n}");
+}
+'''
+options = ["i32", "8", "count"]
+answer = "i32"
+output = "8"
+hint = "В объявлении варианта нужен тип i32."
+explain = "В объявлении варианта нужен тип i32."
+
+[[screen]]
+kind = "choice"
+question = "Что напечатает программа?"
+code = '''
+enum Parcel { Empty, Packed(i32) }
+
+fn size(p: Parcel) -> i32 {
+    match p {
+        Parcel::Empty => 0,
+        Parcel::Packed(count) => count,
+    }
+}
+
+fn main() {
+    let a = size(Parcel::Empty);
+    let b = size(Parcel::Packed(3));
+    let n = a + b;
+    println!("{n}");
+}
+'''
+output = "3"
+explain = "К нулю прибавляем 3."
+
+[[screen.option]]
+text = "8"
+why = "К нулю прибавляем 3."
+
+[[screen.option]]
+text = "3"
+correct = true
+
+[[screen]]
+kind = "fill"
+question = "Удвой извлечённое число."
+code = '''
+enum Parcel { Empty, Packed(i32) }
+
+fn size(p: Parcel) -> i32 {
+    match p {
+        Parcel::Empty => 0,
+        Parcel::Packed(count) => ___ * 2,
+    }
+}
+
+fn main() {
+    let a = size(Parcel::Empty);
+    let b = size(Parcel::Packed(8));
+    let n = a + b;
+    println!("{n}");
+}
+'''
+options = ["count", "p", "a"]
+answer = "count"
+output = "16"
+hint = "Имя числа задано в образце Packed(count)."
+explain = "Имя числа задано в образце Packed(count)."
+
+[[screen]]
+kind = "write"
+question = "Положи в Packed число 5."
+start = '''
+enum Parcel { Empty, Packed(i32) }
+
+fn size(p: Parcel) -> i32 {
+    match p {
+        Parcel::Empty => 0,
+        Parcel::Packed(count) => count,
+    }
+}
+
+fn main() {
+    let a = size(Parcel::Empty);
+    let b = size(Parcel::Packed(8));
+    let n = a + b;
+    println!("{n}");
+}
+'''
+answer = '''
+enum Parcel { Empty, Packed(i32) }
+
+fn size(p: Parcel) -> i32 {
+    match p {
+        Parcel::Empty => 0,
+        Parcel::Packed(count) => count,
+    }
+}
+
+fn main() {
+    let a = size(Parcel::Empty);
+    let b = size(Parcel::Packed(5));
+    let n = a + b;
+    println!("{n}");
+}
+'''
+output = "5"
+hint = "Измени вызов в main."
+explain = "Содержимое дошло до ветки match."
+
+[[screen]]
+kind = "summary"
+fact = "Вариант можно узнать по имени, а количество — по содержимому."

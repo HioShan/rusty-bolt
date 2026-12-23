@@ -1,0 +1,192 @@
+id = "s1-20-struct"
+season = 1
+number = 20
+title = "Чертёж болта"
+idea = "Структура объединяет значения в именованные поля. По одному описанию можно создать разные экземпляры."
+status = "draft"
+
+[[source]]
+title = "The Rust Programming Language, глава 5.1 «Defining and Instantiating Structs» (на английском)"
+url = "https://doc.rust-lang.org/book/ch05-01-defining-structs.html"
+
+[[screen]]
+kind = "hook"
+title = "Чертёж болта"
+text = "На столе записка «6, 20». Что из этого длина? Давай подпишем каждый размер прямо в программе."
+mood = "thinking"
+
+[[screen]]
+kind = "explain"
+title = "У каждого размера есть имя"
+text = '''
+**Структура** (struct) — свой тип данных. После `struct` пишем имя типа `Bolt`. В фигурных скобках перечисляем **поля** (fields). У каждого поля есть имя и тип.
+
+Внутри main создаём **экземпляр** (instance) — конкретный болт. После двоеточий теперь стоят значения. Диаметр (diameter) равен 6, длина (length) равна 20.
+'''
+code = '''
+struct Bolt {
+    diameter: i32,
+    length: i32,
+}
+
+fn main() {
+    let bolt = Bolt { diameter: 6, length: 20 };
+    let d = bolt.diameter;
+    let l = bolt.length;
+    println!("{d} × {l}");
+}
+'''
+output = "6 × 20"
+note = "Чтобы прочитать поле, поставь точку после имени переменной. Так `bolt.length` даёт 20. На бирке сначала печатаем диаметр, затем длину."
+
+[[screen]]
+kind = "explain"
+title = "Поменяем порядок"
+text = "При создании экземпляра укажи каждое поле один раз. Поля можно перечислить в другом порядке. Rust сопоставит их по именам."
+code = '''
+struct Bolt {
+    diameter: i32,
+    length: i32,
+}
+
+fn main() {
+    let bolt = Bolt { length: 30, diameter: 8 };
+    let d = bolt.diameter;
+    let l = bolt.length;
+    println!("{d} × {l}");
+}
+'''
+output = "8 × 30"
+note = "Длина идёт первой при создании болта. На бирке первым по-прежнему стоит диаметр."
+
+[[screen]]
+kind = "choice"
+question = "Что описывает запись `length: i32` внутри определения Bolt?"
+explain = "В описании структуры у каждого поля указывают тип."
+
+[[screen.option]]
+text = "Значение длины"
+why = "Конкретное число задают при создании болта."
+
+[[screen.option]]
+text = "Поле длины и его тип"
+correct = true
+
+[[screen.option]]
+text = "Имя переменной с болтом"
+why = "Здесь описывается одна характеристика."
+
+[[screen]]
+kind = "fill"
+question = "Добавь слово, которое объявляет новый тип Bolt."
+code = '''
+___ Bolt {
+    diameter: i32,
+    length: i32,
+}
+
+fn main() {
+    let bolt = Bolt { diameter: 6, length: 20 };
+    let d = bolt.diameter;
+    let l = bolt.length;
+    println!("{d} × {l}");
+}
+'''
+options = ["let", "struct", "fn"]
+answer = "struct"
+output = "6 × 20"
+hint = "Это слово похоже на начало слова «структура»."
+explain = "После struct идёт имя типа."
+
+[[screen]]
+kind = "choice"
+question = "В каком порядке напечатаются размеры, если в Bolt указано `length: 25, diameter: 4`, а печатаем сначала диаметр?"
+explain = "Имя поля определяет, куда попало число."
+
+[[screen.option]]
+text = "4 × 25"
+correct = true
+
+[[screen.option]]
+text = "25 × 4"
+why = "Первое указанное поле — длина, её печатаем второй."
+
+[[screen.option]]
+text = "4 × 4"
+why = "У поля length своё значение."
+
+[[screen]]
+kind = "fill"
+question = "Прочитай длину болта в переменную l."
+code = '''
+struct Bolt {
+    diameter: i32,
+    length: i32,
+}
+
+fn main() {
+    let bolt = Bolt { diameter: 6, length: 20 };
+    let d = bolt.diameter;
+    let l = ___;
+    println!("{d} × {l}");
+}
+'''
+options = ["bolt.diameter", "Bolt", "bolt.length"]
+answer = "bolt.length"
+output = "6 × 20"
+hint = "Имя поля ставится после точки."
+explain = "У экземпляра bolt читаем поле length."
+
+[[screen]]
+kind = "choice"
+question = "Что хранит переменная bolt в примере?"
+explain = "Внутри значения типа Bolt есть оба размера."
+
+[[screen.option]]
+text = "Только диаметр"
+why = "Это значение одного поля."
+
+[[screen.option]]
+text = "Только длину"
+why = "Длина доступна через bolt.length."
+
+[[screen.option]]
+text = "Экземпляр структуры Bolt"
+correct = true
+
+[[screen]]
+kind = "write"
+question = "Измени только значение длины при создании болта. Нужна длина 35."
+start = '''
+struct Bolt {
+    diameter: i32,
+    length: i32,
+}
+
+fn main() {
+    let bolt = Bolt { diameter: 6, length: 20 };
+    let d = bolt.diameter;
+    let l = bolt.length;
+    println!("{d} × {l}");
+}
+'''
+answer = '''
+struct Bolt {
+    diameter: i32,
+    length: i32,
+}
+
+fn main() {
+    let bolt = Bolt { diameter: 6, length: 35 };
+    let d = bolt.diameter;
+    let l = bolt.length;
+    println!("{d} × {l}");
+}
+'''
+output = "6 × 35"
+hint = "Замени число после length в main."
+explain = "Создали болт с прежним диаметром и новой длиной."
+
+[[screen]]
+kind = "summary"
+fact = "Теперь на записке есть имена. Даже если я переверну чертёж, длина останется длиной."

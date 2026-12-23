@@ -1,0 +1,208 @@
+# Программы, вывод и ошибки проверяются настоящим rustc в cargo test.
+
+id = "s1-04-shadowing"
+season = 1
+number = 4
+title = "Новое значение под старым именем"
+idea = "Повторный `let` создаёт новую переменную с тем же именем. Она затеняет предыдущую."
+status = "draft"
+
+[[source]]
+title = "The Rust Programming Language, глава 3.1 «Variables and Mutability» (на английском)"
+url = "https://doc.rust-lang.org/book/ch03-01-variables-and-mutability.html"
+
+[[screen]]
+kind = "hook"
+title = "Кто забрал мои болты?"
+text = "Я пересчитал запас, отложил два болта для ремонта и снова назвал остаток `bolts`. В коде теперь два `let bolts`. Какой запас попадёт на табло?"
+mood = "thinking"
+
+[[screen]]
+kind = "explain"
+title = "Сначала посчитай, потом назови"
+text = "Вторая строка с `let` создаёт новую переменную. Пока Rust вычисляет правую часть, имя `bolts` ещё указывает на прежние восемь болтов."
+code = '''
+fn main() {
+    let bolts = 8;
+    let bolts = bolts - 2;
+    println!("{bolts}");
+}
+'''
+output = "6"
+note = "Дальше по имени `bolts` доступна шестёрка. Это **затенение** (shadowing)."
+
+[[screen]]
+kind = "explain"
+title = "А где mut?"
+text = "Сравни с другой записью. Здесь мы меняем значение уже существующей переменной. Поэтому в первой строке внутри `main` нужен `mut`."
+code = '''
+fn main() {
+    let mut bolts = 8;
+    bolts = bolts - 2;
+    println!("{bolts}");
+}
+'''
+output = "6"
+note = "Результат тот же. Посмотри, есть ли второй `let`. По нему легко отличить создание переменной от присваивания."
+
+[[screen]]
+kind = "explain"
+title = "Можно сменить даже тип"
+text = "Сначала на табло было число. После закрытия мастерской хочу показать текст. С новым `let` это возможно."
+code = '''
+fn main() {
+    let board = 6;
+    println!("{board}");
+    let board = "Закрыто";
+    println!("{board}");
+}
+'''
+output = '''
+6
+Закрыто
+'''
+note = "Старое число осталось числом. Теперь имя `board` обозначает новую переменную с текстом."
+
+[[screen]]
+kind = "rubric"
+rubric = "questions"
+title = "Вопросы новичка"
+
+[[screen.say]]
+who = "novice"
+text = "Значит, `mut` тоже позволяет заменить число текстом?"
+
+[[screen.say]]
+who = "rusty"
+text = "Нет. С `mut` меняется значение переменной, а её тип остаётся прежним."
+
+[[screen.say]]
+who = "novice"
+text = "А сколько раз можно написать `let` с одним именем?"
+
+[[screen.say]]
+who = "rusty"
+text = "Можно сделать это и три раза. Главное, чтобы ты сам понимал, какое значение читаешь."
+
+[[screen]]
+kind = "choice"
+label = "Что выведет программа"
+question = "Что появится на экране?"
+code = '''
+fn main() {
+    let stock = 12;
+    let stock = stock - 5;
+    println!("{stock}");
+}
+'''
+output = "7"
+explain = "Вычитаем пять из старого запаса. На экран попадает остаток."
+
+[[screen.option]]
+text = "7"
+correct = true
+
+[[screen.option]]
+text = "12"
+why = "Это запас до второго `let`."
+
+[[screen.option]]
+text = "5"
+why = "Столько отложили, а печатается остаток."
+
+[[screen]]
+kind = "fill"
+question = "Создай новую переменную с тем же именем."
+code = '''
+fn main() {
+    let size = 3;
+    ___ size = size * 2;
+    println!("{size}");
+}
+'''
+options = ["let", "mut", "fn"]
+answer = "let"
+output = "6"
+hint = "Вспомни, с какого слова начинается объявление переменной."
+explain = "Второй `let` затеняет первую переменную."
+
+[[screen]]
+kind = "choice"
+question = "У какой записи может быть новый тип, если выше уже есть `let tag = 7;`?"
+explain = "Мы создаём новую переменную с текстом."
+
+[[screen.option]]
+text = "let tag = \"Готово\";"
+correct = true
+
+[[screen.option]]
+text = "tag = \"Готово\";"
+why = "Это присваивание существующей переменной. Оно не меняет тип."
+
+[[screen.option]]
+text = "mut tag = \"Готово\";"
+why = "Для создания новой переменной пропущено слово `let`."
+
+[[screen]]
+kind = "order"
+question = "Сначала возьми 4 гайки, удвой количество и выведи результат."
+lines = ["fn main() {", "    let nuts = 4;", "    let nuts = nuts * 2;", "    println!(\"{nuts}\");", "}"]
+output = "8"
+hint = "Сначала дай имени первое значение."
+explain = "В правой части умножения читается прежнее значение."
+
+[[screen]]
+kind = "spot"
+question = "На какой строке компилятор остановил попытку поменять неизменяемую переменную?"
+code = '''
+fn main() {
+    let count = 9;
+    count = count - 1;
+    println!("{count}");
+}
+'''
+error = '''
+error[E0384]: cannot assign twice to immutable variable `count`
+ --> main.rs:3:5
+  |
+2 |     let count = 9;
+  |         ----- first assignment to `count`
+3 |     count = count - 1;
+  |     ^^^^^^^^^^^^^^^^^ cannot assign twice to immutable variable
+  |
+help: consider making this binding mutable
+  |
+2 |     let mut count = 9;
+  |         +++
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0384`.
+'''
+line = 3
+hint = "Найди присваивание после объявления."
+explain = "Добавь `let` перед вторым `count`, чтобы создать новую переменную."
+
+[[screen]]
+kind = "write"
+question = "Создай вторую переменную `left` с тем же именем. Вычти 3 из прежнего значения перед печатью."
+start = '''
+fn main() {
+    let left = 10;
+    println!("{left}");
+}
+'''
+answer = '''
+fn main() {
+    let left = 10;
+    let left = left - 3;
+    println!("{left}");
+}
+'''
+output = "7"
+hint = "Сохрани первое объявление и добавь ещё одно."
+explain = "Новая переменная хранит разницу."
+
+[[screen]]
+kind = "summary"
+fact = "Две бирки с одним именем. Я бы в мастерской запутался, а компилятор справился."

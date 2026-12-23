@@ -1,0 +1,42 @@
+# Описание части приложения, написанной на Rust: имя, версия и список зависимостей.
+
+[package]
+name = "rusty-bolt"
+version = "1.0.0"
+description = "Rusty Bolt — ежедневные короткие уроки Rust. Неофициальный проект."
+authors = ["HioShan"]
+license = "GPL-3.0-or-later"
+edition = "2024"
+
+[lib]
+# Окончание `_lib` выглядит лишним, но оно нужно: имя библиотеки не должно
+# совпадать с именем программы, иначе сборка под Windows ломается.
+name = "rusty_bolt_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# Tauri — основа приложения: окно, связь интерфейса с Rust, сборка под телефон.
+tauri = { version = "2", features = [] }
+# Дополнение к Tauri: открывает ссылку (например, на главу книги) в браузере системы.
+tauri-plugin-opener = "2.7.3"
+# serde превращает текст файлов в структуры Rust и обратно.
+serde = { version = "1.0.229", features = ["derive"] }
+# serde_json читает и пишет формат JSON: в нём лежит файл с прогрессом.
+# Эта библиотека уже есть в приложении: ею пользуется сам Tauri.
+serde_json = "1.0.157"
+# toml читает формат TOML: в нём записаны уроки. В этом же формате написан и этот файл.
+toml = "1.2.3"
+# include_dir встраивает папку с уроками внутрь приложения во время сборки.
+include_dir = "0.7.4"
+
+# Настройки готовой сборки: приложение получается меньше и быстрее,
+# но собирается дольше.
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true

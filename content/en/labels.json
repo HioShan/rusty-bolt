@@ -1,0 +1,13 @@
+{
+  "Выбор ответа": "Choose an answer",
+  "Собери код": "Put the code in order",
+  "Заполни пропуск": "Fill the gap",
+  "Напиши код": "Write code",
+  "Найди ошибку": "Find the error",
+  "Этот вариант не подходит. Попробуй ещё раз.": "Try another option.",
+  "Порядок пока не тот. Попробуй ещё раз.": "Check the order and try again.",
+  "Это слово сюда не подходит. Попробуй другое.": "That doesn’t fit here. Try another option.",
+  "В этой строке всё в порядке. Посмотри на другие.": "That line is fine. Check the others.",
+  "Над первой командой внутри `main` добавь отдельную строку с `//` и своим текстом.": "Above the first statement inside `main`, add a separate line with `//` and a note of your own.",
+  "В начале `main` на отдельной строке нужен комментарий `// Паспорт болта`.": "Put the comment `// Паспорт болта` on its own line at the start of `main`."
+}

@@ -1,0 +1,202 @@
+{
+  "s0-01-first-program": {
+    "title": "Your first program",
+    "idea": "A program is a set of instructions. A compiler turns your source code into a file you can run."
+  },
+  "s0-02-compiler-errors": {
+    "title": "Errors give you clues",
+    "idea": "Find the line that caused an error and learn to read the compiler’s message."
+  },
+  "s0-03-terminal": {
+    "title": "The terminal",
+    "idea": "Run commands in a terminal and read the output."
+  },
+  "s0-04-variable": {
+    "title": "Variables",
+    "idea": "Give a value a name with `let` and use it in your program."
+  },
+  "s0-05-mutability": {
+    "title": "Mutable variables",
+    "idea": "Use `let mut` to change the value of a variable."
+  },
+  "s0-06-data-types": {
+    "title": "Data types",
+    "idea": "Explore numbers, characters and true or false values."
+  },
+  "s0-07-arithmetic": {
+    "title": "Doing the math",
+    "idea": "Calculate a result and print it."
+  },
+  "s0-08-comments": {
+    "title": "Comments",
+    "idea": "Leave a note for the next person who reads your code."
+  },
+  "s0-09-project": {
+    "title": "Mini project · Bolt ID",
+    "idea": "Put your skills together and print a bolt’s ID card."
+  },
+  "s1-01-tools": {
+    "title": "Rust on your computer",
+    "idea": "Check that Rust and Cargo are installed."
+  },
+  "s1-02-cargo-project": {
+    "title": "Your first Cargo project",
+    "idea": "Create a project and find its source file."
+  },
+  "s1-03-cargo-run": {
+    "title": "Check, build or run?",
+    "idea": "Choose the Cargo command for the job."
+  },
+  "s1-04-shadowing": {
+    "title": "Shadowing",
+    "idea": "Reuse a name with a new `let` binding."
+  },
+  "s1-05-tuple": {
+    "title": "Two values in one tuple",
+    "idea": "Group values in a tuple and take them apart again."
+  },
+  "s1-06-parameters": {
+    "title": "Calling a function",
+    "idea": "Pass values to a function through its parameters."
+  },
+  "s1-07-return": {
+    "title": "Returning a value",
+    "idea": "Use a function’s result in another expression."
+  },
+  "s1-08-if": {
+    "title": "Choosing a path",
+    "idea": "Use `if` and `else` to decide which code runs."
+  },
+  "s1-09-branches": {
+    "title": "Choosing a value",
+    "idea": "Use an `if` expression to pick a value."
+  },
+  "s1-10-loop": {
+    "title": "Loop until a signal",
+    "idea": "Use `loop` and stop with `break`."
+  },
+  "s1-11-while": {
+    "title": "While parts remain",
+    "idea": "Repeat a task with `while` as long as a condition holds."
+  },
+  "s1-12-for": {
+    "title": "One by one with for",
+    "idea": "Use a range to visit each number in turn."
+  },
+  "s1-13-string": {
+    "title": "Who owns a string?",
+    "idea": "Create a `String` and follow its owner."
+  },
+  "s1-14-move": {
+    "title": "Move or copy?",
+    "idea": "Compare moving a string with cloning it."
+  },
+  "s1-15-transfer": {
+    "title": "Passing a string to a function",
+    "idea": "Track ownership as a string enters and leaves a function."
+  },
+  "s1-16-borrow": {
+    "title": "Borrowing a string",
+    "idea": "Read a string through a reference and keep its owner."
+  },
+  "s1-17-mutable": {
+    "title": "Mutable references",
+    "idea": "Change a string through an exclusive reference."
+  },
+  "s1-18-slices": {
+    "title": "Part of a string",
+    "idea": "Borrow a section of a string with a slice."
+  },
+  "s1-19-utf8": {
+    "title": "Character boundaries",
+    "idea": "Choose slice boundaries that keep UTF-8 characters intact."
+  },
+  "s1-20-struct": {
+    "title": "A bolt blueprint",
+    "idea": "Define a struct and read its named fields."
+  },
+  "s1-21-fields": {
+    "title": "Changing dimensions",
+    "idea": "Update a field of a mutable struct."
+  },
+  "s1-22-shorthand": {
+    "title": "When names match",
+    "idea": "When a field and a variable share a name, write it just once when creating the struct instance."
+  },
+  "s1-23-update": {
+    "title": "A bolt from a template",
+    "idea": "Use `..base` to take the fields you leave out from an existing instance."
+  },
+  "s1-24-moved-field": {
+    "title": "Who got the label?",
+    "idea": "With `..base`, a String field moves and an i32 field is copied."
+  },
+  "s1-25-method": {
+    "title": "A method for a bin",
+    "idea": "Call a method with a dot. The `&self` parameter lets it read the instance through a reference."
+  },
+  "s1-26-enum": {
+    "title": "Order status",
+    "idea": "An enum defines variants of one type. A value represents one variant."
+  },
+  "s1-27-match": {
+    "title": "One arm per status",
+    "idea": "A `match` expression checks patterns in order. Cover every possible value."
+  },
+  "s1-28-payload": {
+    "title": "What’s in the parcel?",
+    "idea": "An enum variant can carry data. A match arm gives that data a local name."
+  },
+  "s1-29-option": {
+    "title": "Zero or unknown?",
+    "idea": "`Some(0)` holds zero. `None` means there is no value."
+  },
+  "s1-30-if-let": {
+    "title": "One pattern of interest",
+    "idea": "`if let` runs a block when the value matches the pattern."
+  },
+  "s1-31-module": {
+    "title": "The stock department",
+    "idea": "Modules group code. A path can use `::` to reach a function inside a module."
+  },
+  "s1-32-use": {
+    "title": "Shorter paths with use",
+    "idea": "`use` brings a name into the current scope."
+  },
+  "s1-33-vector": {
+    "title": "A growing row of bins",
+    "idea": "A vector stores values of one type. Its push method appends an element."
+  },
+  "s1-34-get": {
+    "title": "Does that bin exist?",
+    "idea": "Indices start at zero. The get method returns a reference inside Some or returns None."
+  },
+  "s1-35-sum": {
+    "title": "Count the stock",
+    "idea": "Looping over `&bins` visits references and leaves the vector available."
+  },
+  "s1-36-append": {
+    "title": "Extend a label",
+    "idea": "The push_str method appends a string slice to a mutable String."
+  },
+  "s1-37-map": {
+    "title": "Look up a label",
+    "idea": "A hash map associates a key with a value. Its get method looks up a key."
+  },
+  "s1-38-result": {
+    "title": "Accept or reject?",
+    "idea": "`Result<T, E>` holds a success value in Ok or an error in Err. T and E stand for their types."
+  },
+  "s1-39-propagate": {
+    "title": "Pass an error on",
+    "idea": "The `?` operator unwraps Ok or returns an error early from the current function."
+  },
+  "s1-40-bounds": {
+    "title": "When does a program stop?",
+    "idea": "Indexing a vector out of bounds with `[]` causes a panic. Use get when the index is uncertain."
+  },
+  "s1-41-project": {
+    "title": "Mini-project: receiving stock",
+    "idea": "Build a program that validates batches with Result and totals only valid quantities."
+  }
+}

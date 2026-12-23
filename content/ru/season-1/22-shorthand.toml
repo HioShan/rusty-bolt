@@ -1,0 +1,214 @@
+id = "s1-22-shorthand"
+season = 1
+number = 22
+title = "Когда имена совпадают"
+idea = "Если поле и переменная называются одинаково, при создании структуры достаточно написать имя один раз."
+status = "draft"
+
+[[source]]
+title = "The Rust Programming Language, глава 5.1 «Определение и создание структур» (на английском)"
+url = "https://doc.rust-lang.org/book/ch05-01-defining-structs.html"
+
+[[screen]]
+kind = "hook"
+title = "Когда имена совпадают"
+text = "На чертеже два размера. Почему в программе я пишу каждое имя дважды? Давай посмотрим, что можно сократить."
+mood = "thinking"
+
+[[screen]]
+kind = "explain"
+title = "Поле и значение"
+text = "В записи `length: length` слева стоит имя поля, справа — переменная с нужным значением. Здесь в ней хранится 20."
+code = '''
+struct Bolt {
+    diameter: i32,
+    length: i32,
+}
+
+fn main() {
+    let diameter = 6;
+    let length = 20;
+    let bolt = Bolt { diameter: diameter, length: length };
+    let size = bolt.length;
+    let width = bolt.diameter;
+    println!("{width} x {size}");
+}
+'''
+output = "6 x 20"
+note = "Два одинаковых слова выполняют разные задачи."
+
+[[screen]]
+kind = "explain"
+title = "Имя один раз"
+text = "Это **сокращённая запись полей** (field init shorthand). Внутри фигурных скобок при создании болта вместо `length: length` можно написать `length`. То же самое сделаем с диаметром."
+code = '''
+struct Bolt {
+    diameter: i32,
+    length: i32,
+}
+
+fn main() {
+    let diameter = 6;
+    let length = 20;
+    let bolt = Bolt { diameter, length };
+    let size = bolt.length;
+    let width = bolt.diameter;
+    println!("{width} x {size}");
+}
+'''
+output = "6 x 20"
+note = "Сравни две бирки. Размеры остались прежними."
+
+[[screen]]
+kind = "explain"
+title = "Если имя отличается"
+text = "Теперь длина хранится в переменной `size`. Укажи явно, в какое поле её записать. Диаметр по-прежнему можно записать коротко."
+code = '''
+struct Bolt {
+    diameter: i32,
+    length: i32,
+}
+
+fn main() {
+    let diameter = 6;
+    let size = 20;
+    let bolt = Bolt { diameter, length: size };
+    let height = bolt.length;
+    let width = bolt.diameter;
+    println!("{width} x {height}");
+}
+'''
+output = "6 x 20"
+note = "Сокращать можно по одному полю."
+
+[[screen]]
+kind = "choice"
+question = "Что означает `length` в записи `Bolt { diameter, length }`?"
+explain = "Имена совпали, поэтому переменная length даёт значение полю length."
+
+[[screen.option]]
+text = "length: 0"
+why = "Значение берётся из переменной."
+
+[[screen.option]]
+text = "length: length"
+correct = true
+
+[[screen.option]]
+text = "length: diameter"
+why = "У диаметра другое имя."
+
+[[screen]]
+kind = "fill"
+question = "Заполни поле диаметра коротко."
+code = '''
+struct Bolt {
+    diameter: i32,
+    length: i32,
+}
+
+fn main() {
+    let diameter = 6;
+    let length = 20;
+    let bolt = Bolt { ___ length: length };
+    let size = bolt.length;
+    let width = bolt.diameter;
+    println!("{width} x {size}");
+}
+'''
+options = ["length,", "diameter,", "width,"]
+answer = "diameter,"
+output = "6 x 20"
+hint = "Ищи переменную с именем поля."
+explain = "Первое поле получает значение 6."
+
+[[screen]]
+kind = "choice"
+question = "Можно сократить только одно поле?"
+explain = "В одной записи можно сочетать обе формы."
+
+[[screen.option]]
+text = "Да"
+correct = true
+
+[[screen.option]]
+text = "Нет, только все сразу"
+why = "Посмотри на пример с size."
+
+[[screen]]
+kind = "fill"
+question = "Длина хранится в size. Заполни поле length."
+code = '''
+struct Bolt {
+    diameter: i32,
+    length: i32,
+}
+
+fn main() {
+    let diameter = 6;
+    let size = 20;
+    let bolt = Bolt { diameter, ___ };
+    let height = bolt.length;
+    let width = bolt.diameter;
+    println!("{width} x {height}");
+}
+'''
+options = ["size", "length: size", "size: length"]
+answer = "length: size"
+output = "6 x 20"
+hint = "Слева укажи имя поля."
+explain = "Для разных имён нужна полная запись."
+
+[[screen]]
+kind = "choice"
+question = "Поменяли порядок на `Bolt { length, diameter }`. Куда попадёт значение length?"
+explain = "Значения распределяются по именам полей."
+
+[[screen.option]]
+text = "diameter"
+why = "Положение в списке не меняет имя поля."
+
+[[screen.option]]
+text = "length"
+correct = true
+
+[[screen]]
+kind = "write"
+question = "Сократи оба поля. Оставь диаметр первым, длину второй."
+start = '''
+struct Bolt {
+    diameter: i32,
+    length: i32,
+}
+
+fn main() {
+    let diameter = 6;
+    let length = 20;
+    let bolt = Bolt { diameter: diameter, length: length };
+    let size = bolt.length;
+    let width = bolt.diameter;
+    println!("{width} x {size}");
+}
+'''
+answer = '''
+struct Bolt {
+    diameter: i32,
+    length: i32,
+}
+
+fn main() {
+    let diameter = 6;
+    let length = 20;
+    let bolt = Bolt { diameter, length };
+    let size = bolt.length;
+    let width = bolt.diameter;
+    println!("{width} x {size}");
+}
+'''
+output = "6 x 20"
+hint = "Оставь в фигурных скобках два имени через запятую."
+explain = "Код короче, а размеры те же."
+
+[[screen]]
+kind = "summary"
+fact = "Теперь на складе два размера, две переменные и ни одного лишнего повтора."

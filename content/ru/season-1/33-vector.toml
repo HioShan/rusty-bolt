@@ -1,0 +1,145 @@
+id = "s1-33-vector"
+season = 1
+number = 33
+title = "Растущий ряд ящиков"
+idea = "Вектор хранит значения одного типа. Метод push добавляет элемент в конец."
+status = "draft"
+
+[[source]]
+title = "The Rust Programming Language · 8.1 Storing Lists of Values with Vectors"
+url = "https://doc.rust-lang.org/book/ch08-01-vectors.html"
+
+[[screen]]
+kind = "hook"
+title = "Растущий ряд ящиков"
+text = "В начале дня на складе два ящика. Скоро привезут ещё один. Где записать все количества?"
+mood = "thinking"
+
+[[screen]]
+kind = "explain"
+title = "Начинаем со списка"
+text = "**Вектор** (vector) здесь создаёт макрос `vec!`. В квадратных скобках — начальные значения. `mut` разрешает изменить вектор. После `push(9)` в нём три числа."
+code = '''
+fn main() {
+    let mut bins = vec![4, 7];
+    bins.push(9);
+    let n = bins.len();
+    println!("{n}");
+}
+'''
+output = "3"
+note = "Вектор хранит значения одного типа. Метод push добавляет элемент в конец."
+
+[[screen]]
+kind = "explain"
+title = "Считаем ящики"
+text = "Метод `len()` сообщает число элементов. Даже ноль занимает одно место. Сумму деталей этот метод не считает."
+code = '''
+fn main() {
+    let mut bins = vec![4, 7];
+    bins.push(9);
+    bins.push(0);
+    let n = bins.len();
+    println!("{n}");
+}
+'''
+output = "4"
+note = "Сравни вывод с первым запуском."
+
+[[screen]]
+kind = "choice"
+question = "Куда попадает элемент после push?"
+explain = "Старые элементы сохраняют порядок, новый идёт за ними."
+
+[[screen.option]]
+text = "В конец"
+correct = true
+
+[[screen.option]]
+text = "В начало"
+why = "Старые элементы сохраняют порядок, новый идёт за ними."
+
+[[screen]]
+kind = "fill"
+question = "Разреши добавление элементов."
+code = '''
+fn main() {
+    let ___ bins = vec![4, 7];
+    bins.push(9);
+    let n = bins.len();
+    println!("{n}");
+}
+'''
+options = ["mut", "pub", "mod"]
+answer = "mut"
+output = "3"
+hint = "Для изменения переменной нужен mut."
+explain = "Для изменения переменной нужен mut."
+
+[[screen]]
+kind = "choice"
+question = "Что напечатает программа?"
+code = '''
+fn main() {
+    let mut bins = vec![4, 7, 1, 2];
+    bins.push(9);
+    let n = bins.len();
+    println!("{n}");
+}
+'''
+output = "5"
+explain = "К четырём начальным элементам добавили ещё один."
+
+[[screen.option]]
+text = "9"
+why = "К четырём начальным элементам добавили ещё один."
+
+[[screen.option]]
+text = "5"
+correct = true
+
+[[screen]]
+kind = "fill"
+question = "Узнай число ящиков."
+code = '''
+fn main() {
+    let mut bins = vec![4, 7];
+    bins.push(9);
+    bins.push(0);
+    let n = bins.___();
+    println!("{n}");
+}
+'''
+options = ["len", "push", "count"]
+answer = "len"
+output = "4"
+hint = "Метод len вызывают без аргументов."
+explain = "Метод len вызывают без аргументов."
+
+[[screen]]
+kind = "write"
+question = "После 9 добавь 3 отдельным вызовом push."
+start = '''
+fn main() {
+    let mut bins = vec![4, 7];
+    bins.push(9);
+    let n = bins.len();
+    println!("{n}");
+}
+'''
+answer = '''
+fn main() {
+    let mut bins = vec![4, 7];
+    bins.push(9);
+    bins.push(3);
+    let n = bins.len();
+    println!("{n}");
+}
+'''
+output = "4"
+hint = "Напиши новую строку перед len."
+explain = "Теперь в векторе четыре элемента."
+
+[[screen]]
+kind = "summary"
+fact = "Пустой ящик тоже занимает место на полке."

@@ -1,0 +1,153 @@
+id = "s1-19-utf8"
+season = 1
+number = 19
+title = "Границы букв"
+idea = "В UTF-8 одна буква может занимать несколько байтов. Обе границы строкового среза должны проходить между целыми символами или по краям строки."
+status = "draft"
+
+[[source]]
+title = "The Rust Programming Language, глава 4.3 «The Slice Type» (на английском)"
+url = "https://doc.rust-lang.org/book/ch04-03-slices.html"
+
+[[screen]]
+kind = "hook"
+title = "Границы букв"
+text = "На новой бирке Я-42. До дефиса всего одна буква. Почему для неё нужен срез длиной в два байта?"
+mood = "thinking"
+
+[[screen]]
+kind = "explain"
+title = "Одна буква, два байта"
+text = "Rust хранит текст в кодировке **UTF-8**. Кодировка задаёт, какими байтами записан текст. Для буквы Я нужны два байта, для дефиса и каждой цифры здесь достаточно одного."
+code = '''
+fn main() {
+    let tag = String::from("Я-42");
+    let part = &tag[0..2];
+    println!("{part}");
+}
+'''
+output = "Я"
+note = "Передвинь конец на 1. В программе попытка разрезать букву вызовет панику (panic) — выполнение этого кода прервётся. Здесь можно безопасно пробовать любые границы."
+slice_demo = "Я-42"
+
+[[screen]]
+kind = "explain"
+title = "Где начинается номер"
+text = "Буква Я занимает байты с номерами 0 и 1. Следом идёт дефис с номером 2. Чтобы взять обе цифры, начни с позиции 3."
+code = '''
+fn main() {
+    let tag = String::from("Я-42");
+    let part = &tag[3..];
+    println!("{part}");
+}
+'''
+output = "42"
+note = "Границы среза проверяются с обеих сторон. Даже если конец выбран верно, начать внутри буквы нельзя."
+
+[[screen]]
+kind = "choice"
+question = "Сколько байтов занимает Я-42?"
+explain = "Два байта у Я и ещё три у дефиса и цифр."
+
+[[screen.option]]
+text = "4"
+why = "Это число знаков. Буква Я занимает два байта."
+
+[[screen.option]]
+text = "5"
+correct = true
+
+[[screen.option]]
+text = "8"
+why = "Цифры и дефис занимают по одному байту."
+
+[[screen]]
+kind = "fill"
+question = "Возьми только букву Я. Опусти начало."
+code = '''
+fn main() {
+    let tag = String::from("Я-42");
+    let part = &tag[___];
+    println!("{part}");
+}
+'''
+options = ["..2", "..1", "..3"]
+answer = "..2"
+output = "Я"
+hint = "Дефис начинается сразу за вторым байтом."
+explain = "Позиция 2 находится между Я и дефисом."
+
+[[screen]]
+kind = "choice"
+question = "Где окажется начало среза `&tag[1..]` для Я-42?"
+explain = "Позиция 1 лежит между двумя байтами одной буквы. При выполнении такого среза возникнет паника."
+
+[[screen.option]]
+text = "Перед дефисом"
+why = "Дефис начинается на позиции 2."
+
+[[screen.option]]
+text = "Перед Я"
+why = "Начало строки — позиция 0."
+
+[[screen.option]]
+text = "Внутри Я"
+correct = true
+
+[[screen]]
+kind = "fill"
+question = "Оставь дефис вместе с номером."
+code = '''
+fn main() {
+    let tag = String::from("Я-42");
+    let part = &tag[___];
+    println!("{part}");
+}
+'''
+options = ["3..", "2..", "..2"]
+answer = "2.."
+output = "-42"
+hint = "Начни сразу за буквой."
+explain = "Диапазон начинается с позиции 2 и идёт до конца."
+
+[[screen]]
+kind = "choice"
+question = "Какой диапазон оставит только цифру 4 в Я-42?"
+explain = "Она занимает один байт между позициями 3 и 4."
+
+[[screen.option]]
+text = "3..4"
+correct = true
+
+[[screen.option]]
+text = "2..3"
+why = "Так получится дефис."
+
+[[screen.option]]
+text = "3..5"
+why = "Сюда попадут обе цифры."
+
+[[screen]]
+kind = "write"
+question = "Выведи Я- вместе с дефисом. Измени только правую границу."
+start = '''
+fn main() {
+    let tag = String::from("Я-42");
+    let part = &tag[0..2];
+    println!("{part}");
+}
+'''
+answer = '''
+fn main() {
+    let tag = String::from("Я-42");
+    let part = &tag[0..3];
+    println!("{part}");
+}
+'''
+output = "Я-"
+hint = "Сложи два байта буквы и один байт дефиса."
+explain = "Правая граница проходит перед первой цифрой."
+
+[[screen]]
+kind = "summary"
+fact = "Я одна, а байта два. Теперь на бирке хватает места и для буквы, и для номера."

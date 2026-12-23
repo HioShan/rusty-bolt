@@ -1,0 +1,219 @@
+id = "s1-27-match"
+season = 1
+number = 27
+title = "Ветка для каждого статуса"
+idea = "Выражение `match` проверяет образцы по порядку. Нужно охватить все возможные значения."
+status = "draft"
+
+[[source]]
+title = "The Rust Programming Language · 6.2 The match Control Flow Construct"
+url = "https://doc.rust-lang.org/book/ch06-02-match.html"
+
+[[screen]]
+kind = "hook"
+title = "Ветка для каждого статуса"
+text = "Перенесём печать из функции на табло. По какому статусу включать лампу?"
+mood = "thinking"
+
+[[screen]]
+kind = "explain"
+title = "Разбор статуса"
+text = "**Сопоставление с образцом** (pattern matching) здесь делает `match`. Слева от `=>` стоит образец, справа результат ветки. Для Sent получим 1. После закрывающей скобки ставим точку с запятой, чтобы закончить let."
+code = '''
+enum Stage { Waiting, Sent }
+
+fn stage(count: i32) -> Stage {
+    if count > 0 {
+        Stage::Sent
+    } else {
+        Stage::Waiting
+    }
+}
+
+fn main() {
+    let n = match stage(2) {
+        Stage::Waiting => 0,
+        Stage::Sent => 1,
+    };
+    println!("{n}");
+}
+'''
+output = "1"
+note = "Выражение `match` проверяет образцы по порядку. Нужно охватить все возможные значения."
+
+[[screen]]
+kind = "explain"
+title = "Ожидание тоже учтено"
+text = "При нулевом запасе подходит первая ветка. Обе ветки возвращают целое число. Если забыть один из двух вариантов, компилятор укажет на пропуск."
+code = '''
+enum Stage { Waiting, Sent }
+
+fn stage(count: i32) -> Stage {
+    if count > 0 {
+        Stage::Sent
+    } else {
+        Stage::Waiting
+    }
+}
+
+fn main() {
+    let n = match stage(0) {
+        Stage::Waiting => 0,
+        Stage::Sent => 1,
+    };
+    println!("{n}");
+}
+'''
+output = "0"
+note = "Сравни вывод с первым запуском."
+
+[[screen]]
+kind = "choice"
+question = "Можно убрать ветку Waiting, если сейчас передаём 2?"
+explain = "Результат функции имеет тип Stage. Проверяются все его варианты."
+
+[[screen.option]]
+text = "Нет"
+correct = true
+
+[[screen.option]]
+text = "Да"
+why = "Результат функции имеет тип Stage. Проверяются все его варианты."
+
+[[screen]]
+kind = "fill"
+question = "Выбери ветку по статусу."
+code = '''
+enum Stage { Waiting, Sent }
+
+fn stage(count: i32) -> Stage {
+    if count > 0 {
+        Stage::Sent
+    } else {
+        Stage::Waiting
+    }
+}
+
+fn main() {
+    let n = ___ stage(2) {
+        Stage::Waiting => 0,
+        Stage::Sent => 1,
+    };
+    println!("{n}");
+}
+'''
+options = ["match", "if", "enum"]
+answer = "match"
+output = "1"
+hint = "После match ставят разбираемое значение."
+explain = "После match ставят разбираемое значение."
+
+[[screen]]
+kind = "choice"
+question = "Что напечатает программа?"
+code = '''
+enum Stage { Waiting, Sent }
+
+fn stage(count: i32) -> Stage {
+    if count > 0 {
+        Stage::Sent
+    } else {
+        Stage::Waiting
+    }
+}
+
+fn main() {
+    let n = match stage(2) {
+        Stage::Waiting => 0,
+        Stage::Sent => 7,
+    };
+    println!("{n}");
+}
+'''
+output = "7"
+explain = "При запасе 2 статус Sent даёт 7."
+
+[[screen.option]]
+text = "0"
+why = "При запасе 2 статус Sent даёт 7."
+
+[[screen.option]]
+text = "7"
+correct = true
+
+[[screen]]
+kind = "fill"
+question = "Соедини образец и результат."
+code = '''
+enum Stage { Waiting, Sent }
+
+fn stage(count: i32) -> Stage {
+    if count > 0 {
+        Stage::Sent
+    } else {
+        Stage::Waiting
+    }
+}
+
+fn main() {
+    let n = match stage(0) {
+        Stage::Waiting ___ 0,
+        Stage::Sent => 1,
+    };
+    println!("{n}");
+}
+'''
+options = ["=>", "->", "=="]
+answer = "=>"
+output = "0"
+hint = "Ветка использует знак =>."
+explain = "Ветка использует знак =>."
+
+[[screen]]
+kind = "write"
+question = "Пусть Sent даёт 5."
+start = '''
+enum Stage { Waiting, Sent }
+
+fn stage(count: i32) -> Stage {
+    if count > 0 {
+        Stage::Sent
+    } else {
+        Stage::Waiting
+    }
+}
+
+fn main() {
+    let n = match stage(2) {
+        Stage::Waiting => 0,
+        Stage::Sent => 1,
+    };
+    println!("{n}");
+}
+'''
+answer = '''
+enum Stage { Waiting, Sent }
+
+fn stage(count: i32) -> Stage {
+    if count > 0 {
+        Stage::Sent
+    } else {
+        Stage::Waiting
+    }
+}
+
+fn main() {
+    let n = match stage(2) {
+        Stage::Waiting => 0,
+        Stage::Sent => 5,
+    };
+    println!("{n}");
+}
+'''
+output = "5"
+hint = "Меняй число справа от =>."
+explain = "Новое число выбирает ветка отправки."
+
+[[screen]]
+kind = "summary"
+fact = "Все статусы получили своё место на табло."

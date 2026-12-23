@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <clipPath id="head"><path d="M40,116 V56 Q40,52.5 42.2,50 L54.6,38.3 Q57,36 60.4,36 H179.6 Q183,36 185.4,38.3 L197.8,50 Q200,52.5 200,56 V116 Q200,124 192,124 H48 Q40,124 40,116 Z"/></clipPath>
+    <clipPath id="shank"><path d="M93,134 L93,146 Q83,153 93,160 Q83,167 93,174 Q83,181 93,188 Q83,195 93,202 Q83,209 93,216 Q83,223 93,230 L101,245 Q102,248 106,248 L134,248 Q138,248 139,245 L147,223 Q157,216 147,209 Q157,202 147,195 Q157,188 147,181 Q157,174 147,167 Q157,160 147,153 Q157,146 147,139 L147,134 Z"/></clipPath>
+    <clipPath id="nut"><path d="M70,177 L76,171 H164 L170,177 V195 L164,201 H76 L70,195 Z"/></clipPath>
+    <clipPath id="eye"><ellipse rx="15.5" ry="17.5"/></clipPath>
+    <linearGradient id="shank-fill" gradientUnits="userSpaceOnUse" x1="88" x2="152" y1="0" y2="0">
+      <stop offset="0" stop-color="#BAC4CF"/><stop offset="0.24" stop-color="#E6EBF0"/>
+      <stop offset="0.55" stop-color="#AAB5C1"/><stop offset="1" stop-color="#7B8998"/>
+    </linearGradient>
+    <linearGradient id="flange-fill" gradientUnits="userSpaceOnUse" x1="54" x2="186" y1="0" y2="0">
+      <stop offset="0" stop-color="#B4BEC9"/><stop offset="0.22" stop-color="#DAE0E7"/>
+      <stop offset="0.55" stop-color="#A3AFBC"/><stop offset="1" stop-color="#6F7D8C"/>
+    </linearGradient>
+    <linearGradient id="cone-fill" gradientUnits="userSpaceOnUse" x1="40" x2="200" y1="0" y2="0">
+      <stop offset="0" stop-color="#E9EEF2"/><stop offset="0.26" stop-color="#FCFDFE"/>
+      <stop offset="0.6" stop-color="#D3DAE2"/><stop offset="1" stop-color="#97A4B2"/>
+    </linearGradient>
+    <linearGradient id="glint" gradientUnits="userSpaceOnUse" x1="86" x2="154" y1="0" y2="0">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.35"/><stop offset="0.22" stop-color="#FFFFFF" stop-opacity="1"/>
+      <stop offset="0.72" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="tile-fill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#EB7A3C"/><stop offset="1" stop-color="#BC4813"/>
+    </linearGradient>
+    <radialGradient id="tile-glow" gradientUnits="userSpaceOnUse" cx="512" cy="380" r="620">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.2"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g transform="translate(204.80000000000007 228.69333333333338) scale(2.5599999999999996)">
+    <!-- Стержень с резьбой -->
+    <g clip-path="url(#shank)">
+      <path d="M93,134 L93,146 Q83,153 93,160 Q83,167 93,174 Q83,181 93,188 Q83,195 93,202 Q83,209 93,216 Q83,223 93,230 L101,245 Q102,248 106,248 L134,248 Q138,248 139,245 L147,223 Q157,216 147,209 Q157,202 147,195 Q157,188 147,181 Q157,174 147,167 Q157,160 147,153 Q157,146 147,139 L147,134 Z" fill="url(#shank-fill)"/>
+      <path d="M79,151.2648148148148 L161,140.63518518518518 L161,142.13518518518518 L79,152.7648148148148 Z" fill="url(#glint)"/><path d="M79,165.2648148148148 L161,154.63518518518518 L161,156.13518518518518 L79,166.7648148148148 Z" fill="url(#glint)"/><path d="M79,179.2648148148148 L161,168.63518518518518 L161,170.13518518518518 L79,180.7648148148148 Z" fill="url(#glint)"/><path d="M79,193.2648148148148 L161,182.63518518518518 L161,184.13518518518518 L79,194.7648148148148 Z" fill="url(#glint)"/><path d="M79,207.2648148148148 L161,196.63518518518518 L161,198.13518518518518 L79,208.7648148148148 Z" fill="url(#glint)"/><path d="M79,221.2648148148148 L161,210.63518518518518 L161,212.13518518518518 L79,222.7648148148148 Z" fill="url(#glint)"/>
+      <path d="M79,145.4348148148148 L161,134.8051851851852 L161,139.5651851851852 L79,150.1948148148148 Z" fill="#5D6A79"/><path d="M79,159.4348148148148 L161,148.8051851851852 L161,153.5651851851852 L79,164.1948148148148 Z" fill="#5D6A79"/><path d="M79,173.4348148148148 L161,162.8051851851852 L161,167.5651851851852 L79,178.1948148148148 Z" fill="#5D6A79"/><path d="M79,187.4348148148148 L161,176.8051851851852 L161,181.5651851851852 L79,192.1948148148148 Z" fill="#5D6A79"/><path d="M79,201.4348148148148 L161,190.8051851851852 L161,195.5651851851852 L79,206.1948148148148 Z" fill="#5D6A79"/><path d="M79,215.4348148148148 L161,204.8051851851852 L161,209.5651851851852 L79,220.1948148148148 Z" fill="#5D6A79"/><path d="M79,229.4348148148148 L161,218.8051851851852 L161,223.5651851851852 L79,234.1948148148148 Z" fill="#5D6A79"/>
+      <rect x="80" y="134" width="80" height="6" fill="#1C222A" opacity="0.2"/>
+      <rect x="80" y="201" width="80" height="6" fill="#1C222A" opacity="0.22"/>
+    </g>
+    <path d="M93,134 L93,146 Q83,153 93,160 Q83,167 93,174 Q83,181 93,188 Q83,195 93,202 Q83,209 93,216 Q83,223 93,230 L101,245 Q102,248 106,248 L134,248 Q138,248 139,245 L147,223 Q157,216 147,209 Q157,202 147,195 Q157,188 147,181 Q157,174 147,167 Q157,160 147,153 Q157,146 147,139 L147,134 Z" fill="none" stroke="#1C222A" stroke-width="2.6" stroke-linejoin="round"/>
+
+    <!-- Гайка -->
+    <g clip-path="url(#nut)">
+      <path d="M70,177 L76,171 H164 L170,177 V195 L164,201 H76 L70,195 Z" fill="#B9C3CD"/>
+      <rect x="60" y="186" width="120" height="20" fill="#414B57"/>
+      <path d="M70,177 Q82.49999999999999,168 94.99999999999997,177 L94.99999999999997,195 Q82.49999999999999,204 70,195 Z" fill="rgb(159 170 182)"/><path d="M94.99999999999997,177 Q119.99999999999997,168 144.99999999999997,177 L144.99999999999997,195 Q119.99999999999997,204 94.99999999999997,195 Z" fill="rgb(146 157 169)"/><path d="M145,177 Q157.5,168 170,177 L170,195 Q157.5,204 145,195 Z" fill="rgb(75 86 99)"/>
+      <rect x="75" y="179" width="4" height="14" rx="2" fill="#FFFFFF" opacity="0.7"/>
+    </g>
+    <path d="M70,177 L76,171 H164 L170,177 V195 L164,201 H76 L70,195 Z" fill="none" stroke="#1C222A" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M110,189.4 v0.2 M116,182.6 V189.6 M116,185.6 Q117,182.3 121.2,182.8 M130.2,183.7 Q127.6,181.7 125.4,183 Q123.6,184.5 125.8,185.7 L128.6,186.9 Q130.8,188.2 129,189.5 Q126.6,190.7 123.8,188.7" fill="none" stroke="#2C343E" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+
+    <!-- Фланец -->
+    <rect x="54" y="121" width="132" height="14" rx="5" fill="url(#flange-fill)"/>
+    <rect x="54" y="121" width="132" height="14" rx="5" fill="none" stroke="#1C222A" stroke-width="2.6" stroke-linejoin="round"/>
+
+    <!-- Головка -->
+    <g clip-path="url(#head)">
+      <path d="M40,116 V56 Q40,52.5 42.2,50 L54.6,38.3 Q57,36 60.4,36 H179.6 Q183,36 185.4,38.3 L197.8,50 Q200,52.5 200,56 V116 Q200,124 192,124 H48 Q40,124 40,116 Z" fill="url(#cone-fill)"/>
+      <path d="M40,52 Q59.999999999999986,28 79.99999999999997,52 L79.99999999999997,126 L40,126 Z" fill="rgb(215 223 230)"/><path d="M79.99999999999997,52 Q119.99999999999996,28 159.99999999999994,52 L159.99999999999994,126 L79.99999999999997,126 Z" fill="rgb(203 212 221)"/><path d="M160,52 Q180,28 200,52 L200,126 L160,126 Z" fill="rgb(129 144 160)"/>
+      <rect x="40" y="117" width="160" height="8" fill="#1C222A" opacity="0.07"/>
+      <path d="M40,52 Q59.999999999999986,28 79.99999999999997,52" fill="none" stroke="#FFFFFF" stroke-width="1.6" opacity="0.85"/><path d="M79.99999999999997,52 Q119.99999999999996,28 159.99999999999994,52" fill="none" stroke="#FFFFFF" stroke-width="1.6" opacity="0.85"/><path d="M160,52 Q180,28 200,52" fill="none" stroke="#FFFFFF" stroke-width="1.6" opacity="0.85"/>
+      <line x1="80" y1="52" x2="80" y2="124" stroke="#FFFFFF" stroke-width="1.4" opacity="0.7"/>
+      <line x1="160" y1="52" x2="160" y2="124" stroke="#1C222A" stroke-width="1.4" opacity="0.1"/>
+      <rect x="47" y="60" width="6.5" height="34" rx="3.25" fill="#FFFFFF" opacity="0.9"/>
+      <rect x="47" y="99" width="6.5" height="7" rx="3.25" fill="#FFFFFF" opacity="0.9"/>
+    </g>
+    <path d="M40,116 V56 Q40,52.5 42.2,50 L54.6,38.3 Q57,36 60.4,36 H179.6 Q183,36 185.4,38.3 L197.8,50 Q200,52.5 200,56 V116 Q200,124 192,124 H48 Q40,124 40,116 Z" fill="none" stroke="#1C222A" stroke-width="2.6" stroke-linejoin="round"/>
+
+    <!-- Веснушки, глаза, улыбка -->
+    <g fill="#E98B4B">
+      <circle cx="87" cy="108" r="2"/><circle cx="92.5" cy="112.5" r="1.5"/><circle cx="84.5" cy="114" r="1.4"/>
+      <circle cx="153" cy="108" r="2"/><circle cx="147.5" cy="112.5" r="1.5"/><circle cx="155.5" cy="114" r="1.4"/>
+    </g>
+    
+    <g transform="translate(100.5 84)">
+      <g clip-path="url(#eye)">
+        <ellipse rx="15.5" ry="17.5" fill="#FFFFFF"/>
+        <ellipse cy="-23" rx="22" ry="13" fill="#C5CFDA" opacity="0.6"/>
+        <g transform="translate(0.8 0.4)">
+          <circle r="9.8" fill="#E27A2E"/>
+          <circle r="9.8" fill="none" stroke="#B4531C" stroke-width="1.6"/>
+          <circle r="5.6" fill="#1C222A"/>
+          <circle cx="-3.2" cy="-3.8" r="2.7" fill="#FFFFFF"/>
+          <circle cx="3.4" cy="3.2" r="1.2" fill="#FFFFFF" opacity="0.85"/>
+        </g>
+      </g>
+      <ellipse rx="15.5" ry="17.5" fill="none" stroke="#1C222A" stroke-width="2.6"/>
+    </g>
+    <g transform="translate(139.5 84)">
+      <g clip-path="url(#eye)">
+        <ellipse rx="15.5" ry="17.5" fill="#FFFFFF"/>
+        <ellipse cy="-23" rx="22" ry="13" fill="#C5CFDA" opacity="0.6"/>
+        <g transform="translate(-0.8 0.4)">
+          <circle r="9.8" fill="#E27A2E"/>
+          <circle r="9.8" fill="none" stroke="#B4531C" stroke-width="1.6"/>
+          <circle r="5.6" fill="#1C222A"/>
+          <circle cx="-3.2" cy="-3.8" r="2.7" fill="#FFFFFF"/>
+          <circle cx="3.4" cy="3.2" r="1.2" fill="#FFFFFF" opacity="0.85"/>
+        </g>
+      </g>
+      <ellipse rx="15.5" ry="17.5" fill="none" stroke="#1C222A" stroke-width="2.6"/>
+    </g>
+    <path d="M112,108.4 Q120,114.4 128,108.4" fill="none" stroke="#1C222A" stroke-width="3" stroke-linecap="round"/>
+  </g>
+</svg>

@@ -1,0 +1,242 @@
+id = "s1-41-project"
+season = 1
+number = 41
+title = "Мини-проект: приёмка на склад"
+idea = "Собери программу, которая проверяет партии через Result и суммирует только допустимые количества."
+status = "draft"
+project = true
+
+[[source]]
+title = "The Rust Programming Language · 3.5 Control Flow"
+url = "https://doc.rust-lang.org/book/ch03-05-control-flow.html"
+
+[[source]]
+title = "The Rust Programming Language · 6.2 The match Control Flow Construct"
+url = "https://doc.rust-lang.org/book/ch06-02-match.html"
+
+[[source]]
+title = "The Rust Programming Language · 8.1 Storing Lists of Values with Vectors"
+url = "https://doc.rust-lang.org/book/ch08-01-vectors.html"
+
+[[source]]
+title = "The Rust Programming Language · 9.2 Recoverable Errors with Result"
+url = "https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html"
+
+[[screen]]
+kind = "hook"
+title = "Мини-проект: приёмка на склад"
+text = "Привезли 6 деталей, потом в ведомость попало −2, потом ещё 4. Сколько можно принять? Соберём проверку по шагам."
+mood = "thinking"
+
+[[screen]]
+kind = "explain"
+title = "План приёмки"
+text = "Запиши поставки в вектор. Пройди по нему циклом. Функция accept проверит каждое число. Ветка Ok увеличит сумму, а Err поможет сосчитать неверные записи."
+note = "Сохраняй имена и порядок строк из задания. Свои данные попробуешь в лаборатории."
+
+[[screen]]
+kind = "write"
+question = "Создай fn main. Внутри объяви `let total = 0;` и напечатай total через `println!(\"{total}\");`."
+answer = '''
+fn main() {
+    let total = 0;
+    println!("{total}");
+}
+'''
+output = "0"
+hint = "Заключи тело main в фигурные скобки."
+explain = "Начинаем с нулевой суммы."
+
+[[screen]]
+kind = "write"
+question = "В начало main добавь `let bins = vec![6, -2, 4];`. Пока вместо нуля присвой total число записей через len."
+start = '''
+fn main() {
+    let total = 0;
+    println!("{total}");
+}
+'''
+answer = '''
+fn main() {
+    let bins = vec![6, -2, 4];
+    let total = bins.len();
+    println!("{total}");
+}
+'''
+output = "3"
+hint = "Нужен вызов bins.len()."
+explain = "Пока считаем записи, включая ошибочную."
+
+[[screen]]
+kind = "write"
+question = "Замени строку total на `let mut total = 0;` и добавь цикл `for count in &bins`. Внутри прибавляй `*count` к total через +=. Печать оставь после цикла."
+start = '''
+fn main() {
+    let bins = vec![6, -2, 4];
+    let total = bins.len();
+    println!("{total}");
+}
+'''
+answer = '''
+fn main() {
+    let bins = vec![6, -2, 4];
+    let mut total = 0;
+    for count in &bins {
+        total += *count;
+    }
+    println!("{total}");
+}
+'''
+output = "8"
+hint = "В блоке цикла напиши `total += *count;`."
+explain = "Получили 8. Ошибочная запись уменьшила сумму."
+
+[[screen]]
+kind = "write"
+question = "Внутри цикла оберни прибавление в `if *count > 0`."
+start = '''
+fn main() {
+    let bins = vec![6, -2, 4];
+    let mut total = 0;
+    for count in &bins {
+        total += *count;
+    }
+    println!("{total}");
+}
+'''
+answer = '''
+fn main() {
+    let bins = vec![6, -2, 4];
+    let mut total = 0;
+    for count in &bins {
+        if *count > 0 {
+            total += *count;
+        }
+    }
+    println!("{total}");
+}
+'''
+output = "10"
+hint = "Открой блок перед прибавлением и закрой после него."
+explain = "Сумма верна. Теперь хотим ещё и различать ошибки и допустимый ноль."
+
+[[screen]]
+kind = "write"
+question = "Перед main напиши `fn accept(count: i32) -> Result<i32, i32>`. При `count < 0` верни Err(count), иначе через else — Ok(count). В цикле замени условие на `if let Ok(n) = accept(*count)` и прибавляй n."
+start = '''
+fn main() {
+    let bins = vec![6, -2, 4];
+    let mut total = 0;
+    for count in &bins {
+        if *count > 0 {
+            total += *count;
+        }
+    }
+    println!("{total}");
+}
+'''
+answer = '''
+fn accept(count: i32) -> Result<i32, i32> {
+    if count < 0 {
+        Err(count)
+    } else {
+        Ok(count)
+    }
+}
+
+fn main() {
+    let bins = vec![6, -2, 4];
+    let mut total = 0;
+    for count in &bins {
+        if let Ok(n) = accept(*count) {
+            total += n;
+        }
+    }
+    println!("{total}");
+}
+'''
+output = "10"
+hint = "В теле функции напиши `if count < 0 { Err(count) } else { Ok(count) }`. В цикле используй `total += n;`."
+explain = "Обработка числа теперь отделена от подсчёта."
+
+[[screen]]
+kind = "write"
+question = "Перед циклом добавь `let mut errors = 0;`. Замени if let на `match accept(*count)`. Ветка Ok(n) прибавляет n к total, Err(_) прибавляет 1 к errors. Напечатай `\"{total} / {errors}\"`."
+start = '''
+fn accept(count: i32) -> Result<i32, i32> {
+    if count < 0 {
+        Err(count)
+    } else {
+        Ok(count)
+    }
+}
+
+fn main() {
+    let bins = vec![6, -2, 4];
+    let mut total = 0;
+    for count in &bins {
+        if let Ok(n) = accept(*count) {
+            total += n;
+        }
+    }
+    println!("{total}");
+}
+'''
+answer = '''
+fn accept(count: i32) -> Result<i32, i32> {
+    if count < 0 {
+        Err(count)
+    } else {
+        Ok(count)
+    }
+}
+
+fn main() {
+    let bins = vec![6, -2, 4];
+    let mut total = 0;
+    let mut errors = 0;
+    for count in &bins {
+        match accept(*count) {
+            Ok(n) => total += n,
+            Err(_) => errors += 1,
+        }
+    }
+    println!("{total} / {errors}");
+}
+'''
+output = "10 / 1"
+hint = "Запиши ветки по порядку, с запятыми. `Ok(n) => total += n,` и `Err(_) => errors += 1,`."
+explain = "Принято десять деталей. Одна строка ведомости требует проверки."
+
+[[screen]]
+kind = "explain"
+title = "Итоговая программа"
+text = "Открой её в лаборатории и подставь свою поставку. Проверь нули и несколько отрицательных чисел подряд."
+code = '''
+fn accept(count: i32) -> Result<i32, i32> {
+    if count < 0 {
+        Err(count)
+    } else {
+        Ok(count)
+    }
+}
+
+fn main() {
+    let bins = vec![6, -2, 4];
+    let mut total = 0;
+    let mut errors = 0;
+    for count in &bins {
+        match accept(*count) {
+            Ok(n) => total += n,
+            Err(_) => errors += 1,
+        }
+    }
+    println!("{total} / {errors}");
+}
+'''
+output = "10 / 1"
+note = "Слева количество принятых деталей, справа число ошибок."
+
+[[screen]]
+kind = "summary"
+fact = "Ведомость проверена. Теперь попробуй поменять правила приёмки самостоятельно."

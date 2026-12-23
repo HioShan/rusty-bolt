@@ -1,0 +1,167 @@
+id = "s1-18-slices"
+season = 1
+number = 18
+title = "Часть строки"
+idea = "Строковый срез `&str` позволяет прочитать часть строки по ссылке. Правая граница диапазона остаётся за срезом."
+status = "draft"
+
+[[source]]
+title = "The Rust Programming Language, глава 4.3 «The Slice Type» (на английском)"
+url = "https://doc.rust-lang.org/book/ch04-03-slices.html"
+
+[[screen]]
+kind = "hook"
+title = "Часть строки"
+text = "На бирке BOLT-42. Кладовщику нужно название, а мне только номер. Как прочитать каждый кусочек отдельно?"
+mood = "thinking"
+
+[[screen]]
+kind = "explain"
+title = "От нуля до четырёх"
+text = "**Строковый срез** (string slice) — ссылка на часть текста. В записи `&tag[0..4]` знак `&` берёт ссылку, а в квадратных скобках указан диапазон. Его начало входит в срез, конец остаётся за ним."
+code = '''
+fn main() {
+    let tag = String::from("BOLT-42");
+    let part = &tag[0..4];
+    println!("{part}");
+}
+'''
+output = "BOLT"
+note = "Позиции считаются в байтах. Байт — единица объёма данных. Здесь на каждый знак приходится один байт. Буква B начинается на позиции 0, дефис на позиции 4."
+
+[[screen]]
+kind = "explain"
+title = "До самого конца"
+text = "Если пропустить конец диапазона, Rust возьмёт всё от начала диапазона до конца строки. Попробуем начать сразу после дефиса."
+code = '''
+fn main() {
+    let tag = String::from("BOLT-42");
+    let part = &tag[5..];
+    println!("{part}");
+}
+'''
+output = "42"
+note = "Можно опустить и начало. Запись `&tag[..4]` даёт первые четыре байта, а `&tag[..]` — весь текст. Тип таких ссылок — `&str`. Строкой по-прежнему владеет tag."
+
+[[screen]]
+kind = "explain"
+title = "Проверь границы"
+text = "Начни с названия BOLT. Передвинь конец вправо на один байт. Какой знак добавится? Затем попробуй оставить только цифры."
+code = '''
+fn main() {
+    let tag = String::from("BOLT-42");
+    let part = &tag[0..4];
+    println!("{part}");
+}
+'''
+output = "BOLT"
+note = "Если обе границы совпадают, получается пустой срез."
+slice_demo = "BOLT-42"
+
+[[screen]]
+kind = "choice"
+question = "Что получится из BOLT-42 при срезе `&tag[1..4]`?"
+explain = "Начинаем с O и останавливаемся перед дефисом."
+
+[[screen.option]]
+text = "BOLT"
+why = "Буква B начинается на позиции 0."
+
+[[screen.option]]
+text = "OLT"
+correct = true
+
+[[screen.option]]
+text = "OLT-"
+why = "Дефис начинается на позиции 4 и в срез не входит."
+
+[[screen]]
+kind = "fill"
+question = "Возьми BOLT без дефиса. Опусти начало диапазона."
+code = '''
+fn main() {
+    let tag = String::from("BOLT-42");
+    let part = &tag[___];
+    println!("{part}");
+}
+'''
+options = ["..5", "4..", "..4"]
+answer = "..4"
+output = "BOLT"
+hint = "Дефис начинается на позиции 4."
+explain = "Пропущенное начало означает ноль."
+
+[[screen]]
+kind = "choice"
+question = "Кто владеет строкой после `let part = &tag[..];`?"
+explain = "Даже срез всей строки лишь заимствует текст."
+
+[[screen.option]]
+text = "tag"
+correct = true
+
+[[screen.option]]
+text = "part"
+why = "В part хранится ссылка."
+
+[[screen.option]]
+text = "Обе переменные"
+why = "У строки по-прежнему один владелец."
+
+[[screen]]
+kind = "fill"
+question = "Оставь только дефис."
+code = '''
+fn main() {
+    let tag = String::from("BOLT-42");
+    let part = &tag[___];
+    println!("{part}");
+}
+'''
+options = ["4..4", "4..5", "5..6"]
+answer = "4..5"
+output = "-"
+hint = "Цифра 4 начинается на позиции 5."
+explain = "Между границами 4 и 5 ровно один байт."
+
+[[screen]]
+kind = "choice"
+question = "Какой тип у part после `let part = &tag[5..];`?"
+explain = "Срез строки даёт ссылку типа `&str`."
+
+[[screen.option]]
+text = "String"
+why = "String владеет текстом."
+
+[[screen.option]]
+text = "bool"
+why = "Это тип для true и false."
+
+[[screen.option]]
+text = "&str"
+correct = true
+
+[[screen]]
+kind = "write"
+question = "Выведи номер 42. Измени только диапазон и опусти правую границу."
+start = '''
+fn main() {
+    let tag = String::from("BOLT-42");
+    let part = &tag[0..4];
+    println!("{part}");
+}
+'''
+answer = '''
+fn main() {
+    let tag = String::from("BOLT-42");
+    let part = &tag[5..];
+    println!("{part}");
+}
+'''
+output = "42"
+hint = "Начни с позиции 5."
+explain = "Срез начинается за дефисом и идёт до конца строки."
+
+[[screen]]
+kind = "summary"
+fact = "Одну бирку прочли двое. Кладовщик получил BOLT, я получил 42, а ножницы так и остались в ящике."

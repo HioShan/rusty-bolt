@@ -1,0 +1,212 @@
+id = "s1-23-update"
+season = 1
+number = 23
+title = "Болт по образцу"
+idea = "Запись `..base` берёт из образца значения полей, которые ты не указал явно."
+status = "draft"
+
+[[source]]
+title = "The Rust Programming Language, глава 5.1 «Определение и создание структур» (на английском)"
+url = "https://doc.rust-lang.org/book/ch05-01-defining-structs.html"
+
+[[screen]]
+kind = "hook"
+title = "Болт по образцу"
+text = "Мне нужен ещё один такой болт, только длиннее. Как оставить диаметр прежним, даже если чертёж поменяется?"
+mood = "thinking"
+
+[[screen]]
+kind = "explain"
+title = "Два болта"
+text = "В `base` хранится образец. Для нового болта `next` возьмём диаметр из поля `base.diameter`, а длину зададим сами."
+code = '''
+struct Bolt {
+    diameter: i32,
+    length: i32,
+}
+
+fn main() {
+    let base = Bolt { diameter: 6, length: 20 };
+    let next = Bolt { diameter: base.diameter, length: 30 };
+    let d = next.diameter;
+    let l = next.length;
+    println!("{d} x {l}");
+}
+'''
+output = "6 x 30"
+note = "Поменяй диаметр образца, и новый болт получит тот же диаметр."
+
+[[screen]]
+kind = "explain"
+title = "Две точки в конце"
+text = "Это **синтаксис обновления структуры** (struct update syntax). Сначала укажи новые значения. В конце поставь `..base`, чтобы взять остальные поля из образца того же типа."
+code = '''
+struct Bolt {
+    diameter: i32,
+    length: i32,
+}
+
+fn main() {
+    let base = Bolt { diameter: 6, length: 20 };
+    let next = Bolt { length: 30, ..base };
+    let d = next.diameter;
+    let l = next.length;
+    println!("{d} x {l}");
+}
+'''
+output = "6 x 30"
+note = "Здесь осталось одно поле — diameter. Результат такой же, как в длинной записи."
+
+[[screen]]
+kind = "explain"
+title = "А образец изменился?"
+text = "Проверим. Сначала напечатаем длину образца, потом размеры нового болта. Оба поля имеют тип `i32`. Такие числа копируются."
+code = '''
+struct Bolt {
+    diameter: i32,
+    length: i32,
+}
+
+fn main() {
+    let base = Bolt { diameter: 6, length: 20 };
+    let next = Bolt { length: 30, ..base };
+    let first = base.length;
+    println!("{first}");
+    let d = next.diameter;
+    let l = next.length;
+    println!("{d} x {l}");
+}
+'''
+output = '''
+20
+6 x 30
+'''
+note = "У образца всё ещё длина 20. Мы создали другой болт."
+
+[[screen]]
+kind = "choice"
+question = "Каким будет диаметр у `Bolt { length: 30, ..base }`, если у образца диаметр 6?"
+explain = "Диаметр берётся из base, потому что явно задана только длина."
+
+[[screen.option]]
+text = "30"
+why = "Это новая длина."
+
+[[screen.option]]
+text = "6"
+correct = true
+
+[[screen.option]]
+text = "0"
+why = "У образца диаметр 6."
+
+[[screen]]
+kind = "fill"
+question = "Задай длину 40 и возьми диаметр из образца."
+code = '''
+struct Bolt {
+    diameter: i32,
+    length: i32,
+}
+
+fn main() {
+    let base = Bolt { diameter: 6, length: 20 };
+    let next = Bolt { length: 40, ___ };
+    let d = next.diameter;
+    let l = next.length;
+    println!("{d} x {l}");
+}
+'''
+options = [".base", "..base", "base"]
+answer = "..base"
+output = "6 x 40"
+hint = "Перед именем образца нужны две точки."
+explain = "После длины осталось взять из base только диаметр."
+
+[[screen]]
+kind = "choice"
+question = "Где должна стоять запись `..base`?"
+explain = "После явно перечисленных полей указывают источник остальных значений."
+
+[[screen.option]]
+text = "В конце"
+correct = true
+
+[[screen.option]]
+text = "Перед первым полем"
+why = "Сначала перечисли поля с новыми значениями."
+
+[[screen]]
+kind = "fill"
+question = "Образец теперь называется sample. Сохрани его длину."
+code = '''
+struct Bolt {
+    diameter: i32,
+    length: i32,
+}
+
+fn main() {
+    let sample = Bolt { diameter: 6, length: 20 };
+    let next = Bolt { diameter: 8, ___ };
+    let d = next.diameter;
+    let l = next.length;
+    println!("{d} x {l}");
+}
+'''
+options = ["..base", "..next", "..sample"]
+answer = "..sample"
+output = "8 x 20"
+hint = "Посмотри, как названа первая переменная в main."
+explain = "После двух точек стоит имя конкретного образца."
+
+[[screen]]
+kind = "choice"
+question = "Длина base равна 20. Создали `let next = Bolt { length: 35, ..base };`. Чему теперь равна base.length?"
+explain = "Значение 35 принадлежит полю next.length."
+
+[[screen.option]]
+text = "35"
+why = "Посмотри, у какого болта мы читаем длину."
+
+[[screen.option]]
+text = "20"
+correct = true
+
+[[screen]]
+kind = "write"
+question = "Замени `length: base.length` на запись с двумя точками. Оставь диаметр 8."
+start = '''
+struct Bolt {
+    diameter: i32,
+    length: i32,
+}
+
+fn main() {
+    let base = Bolt { diameter: 6, length: 20 };
+    let next = Bolt { diameter: 8, length: base.length };
+    let d = next.diameter;
+    let l = next.length;
+    println!("{d} x {l}");
+}
+'''
+answer = '''
+struct Bolt {
+    diameter: i32,
+    length: i32,
+}
+
+fn main() {
+    let base = Bolt { diameter: 6, length: 20 };
+    let next = Bolt { diameter: 8, ..base };
+    let d = next.diameter;
+    let l = next.length;
+    println!("{d} x {l}");
+}
+'''
+output = "8 x 20"
+hint = "После запятой оставь `..base`."
+explain = "Диаметр задали явно, а длина пришла из образца."
+
+[[screen]]
+kind = "summary"
+fact = "Теперь на складе два болта, а переписать пришлось всего один размер."

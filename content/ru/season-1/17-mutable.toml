@@ -1,0 +1,337 @@
+# Программы и ошибки проверяются настоящим rustc. В кадрах показаны состояния выбранной строки String.
+
+id = "s1-17-mutable"
+season = 1
+number = 17
+title = "Ссылка с правом изменения"
+idea = "Изменяемая ссылка `&mut` даёт исключительный доступ на время заимствования. Одновременное чтение по другой ссылке в этот момент недопустимо."
+status = "draft"
+
+[[source]]
+title = "The Rust Programming Language, глава 4.1 «What Is Ownership?» (на английском)"
+url = "https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html"
+
+[[source]]
+title = "The Rust Programming Language, глава 4.2 «References and Borrowing» (на английском)"
+url = "https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html"
+
+[[screen]]
+kind = "hook"
+title = "Разрешение на правку"
+text = "Доверю соседу поставить штамп. Хочу, чтобы он дописал номер прямо на моей бирке и оставил её у меня."
+mood = "thinking"
+
+[[screen]]
+kind = "explain"
+title = "Одному разрешено менять"
+text = "Объяви строку изменяемой через `let mut`. Запись `&mut tag` создаёт **изменяемую ссылку** (mutable reference). На время такого заимствования доступ к строке через эту ссылку исключительный."
+code = '''
+fn main() {
+    let mut tag = String::from("А");
+    let edit = &mut tag;
+    edit.push_str("-7");
+    println!("{tag}");
+}
+'''
+output = "А-7"
+note = "Через edit изменили исходную строку. После последнего использования edit владелец снова может читать строку напрямую."
+
+[[screen.frame]]
+line = 2
+source = "let mut tag = String::from(\"А\");"
+caption = "Переменная tag владеет изменяемой строкой."
+owner = "tag"
+value = "А"
+
+[[screen.frame]]
+line = 3
+source = "let edit = &mut tag;"
+caption = "Доступ для изменения получил edit. Пока он нужен, tag нельзя читать напрямую."
+owner = "tag"
+value = "А"
+writer = "edit"
+
+[[screen.frame]]
+line = 4
+source = "edit.push_str(\"-7\");"
+caption = "Через edit добавили номер. Это последнее использование ссылки, заимствование завершено."
+owner = "tag"
+value = "А-7"
+
+[[screen.frame]]
+line = 5
+source = "println!(\"{tag}\");"
+caption = "Через tag виден результат изменения."
+owner = "tag"
+value = "А-7"
+
+[[screen.frame]]
+line = 6
+source = "}"
+caption = "Блок завершён, память строки освобождена."
+
+[[screen]]
+kind = "explain"
+title = "Правка внутри функции"
+text = "В объявлении функции укажи тип `&mut String`. При вызове передай `&mut tag`. Возвращать саму строку не нужно."
+code = '''
+fn main() {
+    let mut tag = String::from("А");
+    stamp(&mut tag);
+    println!("{tag}");
+}
+
+fn stamp(item: &mut String) {
+    item.push_str("-7");
+}
+'''
+output = "А-7"
+note = "Функция изменила текст по ссылке. Владение не покидало main."
+
+[[screen]]
+kind = "explain"
+title = "Когда можно начать правку"
+text = "К одной строке допустимы несколько неизменяемых ссылок или одна изменяемая. В этом примере последнее чтение через ссылки происходит до начала правки."
+code = '''
+fn main() {
+    let mut tag = String::from("А");
+    let a = &tag;
+    let b = &tag;
+    println!("{a} и {b}");
+    let edit = &mut tag;
+    edit.push_str("-7");
+    println!("{tag}");
+}
+'''
+output = '''
+А и А
+А-7
+'''
+note = "Если переставить печать a и b после правки, доступы пересекутся. Компилятор остановит такую программу."
+
+[[screen.frame]]
+line = 2
+source = "let mut tag = String::from(\"А\");"
+caption = "Создали строку."
+owner = "tag"
+value = "А"
+
+[[screen.frame]]
+line = 3
+source = "let a = &tag;"
+caption = "Первая ссылка разрешает чтение."
+owner = "tag"
+value = "А"
+readers = ["a"]
+
+[[screen.frame]]
+line = 4
+source = "let b = &tag;"
+caption = "Две ссылки читают одно значение."
+owner = "tag"
+value = "А"
+readers = ["a", "b"]
+
+[[screen.frame]]
+line = 5
+source = "println!(\"{a} и {b}\");"
+caption = "Обе ссылки использованы в последний раз. Чтение завершено."
+owner = "tag"
+value = "А"
+
+[[screen.frame]]
+line = 6
+source = "let edit = &mut tag;"
+caption = "Теперь можно получить исключительный доступ."
+owner = "tag"
+value = "А"
+writer = "edit"
+
+[[screen.frame]]
+line = 7
+source = "edit.push_str(\"-7\");"
+caption = "Строка изменена, edit больше не используется."
+owner = "tag"
+value = "А-7"
+
+[[screen.frame]]
+line = 8
+source = "println!(\"{tag}\");"
+caption = "Результат виден владельцу."
+owner = "tag"
+value = "А-7"
+
+[[screen.frame]]
+line = 9
+source = "}"
+caption = "Строка освобождена."
+
+[[screen]]
+kind = "rubric"
+rubric = "questions"
+title = "Вопросы новичка"
+
+[[screen.say]]
+who = "novice"
+text = "Можно ли взять две изменяемые ссылки на одну строку по очереди?"
+
+[[screen.say]]
+who = "rusty"
+text = "Да, если первое заимствование закончилось до второго."
+
+[[screen.say]]
+who = "novice"
+text = "Как увидеть это в наших примерах?"
+
+[[screen.say]]
+who = "rusty"
+text = "Найди последнее использование первой ссылки. Посмотри, где создаётся следующая."
+
+[[screen]]
+kind = "choice"
+label = "Что выведет программа"
+question = "Что появится на экране?"
+code = '''
+fn main() {
+    let mut tag = String::from("А");
+    let edit = &mut tag;
+    edit.push_str("-7");
+    println!("{tag}");
+}
+'''
+output = "А-7"
+explain = "Изменение через edit видно через tag."
+
+[[screen.option]]
+text = "А-7"
+correct = true
+
+[[screen.option]]
+text = "А"
+why = "Правка изменила саму строку."
+
+[[screen.option]]
+text = "А\nА-7"
+why = "Команда печати только одна."
+
+[[screen]]
+kind = "fill"
+question = "Передай функции правки ссылку, через которую можно менять строку."
+code = '''
+fn main() {
+    let mut tag = String::from("А");
+    stamp(___);
+    println!("{tag}");
+}
+
+fn stamp(item: &mut String) {
+    item.push_str("-7");
+}
+'''
+options = ["&mut tag", "&tag", "tag"]
+answer = "&mut tag"
+output = "А-7"
+hint = "Сравни с типом параметра stamp."
+explain = "Передаём изменяемую ссылку на tag."
+
+[[screen]]
+kind = "choice"
+question = "Какой доступ к одной строке допустим одновременно в нашем примере?"
+explain = "Обе могут читать одну строку."
+
+[[screen.option]]
+text = "Две неизменяемые ссылки"
+correct = true
+
+[[screen.option]]
+text = "Две изменяемые ссылки"
+why = "У изменяемой ссылки доступ исключительный."
+
+[[screen.option]]
+text = "Изменяемая ссылка и ещё одна для чтения"
+why = "Заимствование для чтения должно завершиться до правки."
+
+[[screen]]
+kind = "spot"
+question = "Где компилятор отмечает конфликт при попытке изменить строку, которую ещё будут читать по ссылке?"
+code = '''
+fn main() {
+    let mut tag = String::from("А");
+    let view = &tag;
+    let edit = &mut tag;
+    edit.push_str("-7");
+    println!("{view}");
+}
+'''
+error = '''
+error[E0502]: cannot borrow `tag` as mutable because it is also borrowed as immutable
+ --> main.rs:4:16
+  |
+3 |     let view = &tag;
+  |                ---- immutable borrow occurs here
+4 |     let edit = &mut tag;
+  |                ^^^^^^^^ mutable borrow occurs here
+5 |     edit.push_str("-7");
+6 |     println!("{view}");
+  |                ---- immutable borrow later used here
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0502`.
+'''
+line = 4
+hint = "Посмотри, где берут изменяемую ссылку, пока view ещё нужна."
+explain = "Перенеси печать view перед созданием edit. Тогда чтение завершится до начала правки."
+
+[[screen]]
+kind = "fill"
+question = "Укажи тип параметра, через который функция сможет дописать номер."
+code = '''
+fn main() {
+    let mut tag = String::from("А");
+    stamp(&mut tag);
+    println!("{tag}");
+}
+
+fn stamp(item: ___) {
+    item.push_str("-7");
+}
+'''
+options = ["&mut String", "&String", "bool"]
+answer = "&mut String"
+output = "А-7"
+hint = "Ссылка должна разрешать изменение."
+explain = "Тип `&mut String` даёт доступ для изменения."
+
+[[screen]]
+kind = "write"
+question = "Внутри stamp замени номер штампа с 7 на 5. Оставь параметр ссылкой."
+start = '''
+fn main() {
+    let mut tag = String::from("А");
+    stamp(&mut tag);
+    println!("{tag}");
+}
+
+fn stamp(item: &mut String) {
+    item.push_str("-7");
+}
+'''
+answer = '''
+fn main() {
+    let mut tag = String::from("А");
+    stamp(&mut tag);
+    println!("{tag}");
+}
+
+fn stamp(item: &mut String) {
+    item.push_str("-5");
+}
+'''
+output = "А-5"
+hint = "Исправь только цифру в тексте после дефиса."
+explain = "Владелец видит обновлённую надпись."
+
+[[screen]]
+kind = "summary"
+fact = "У нас в мастерской теперь одна ручка на всех. Читать бирку можно вместе, а править по очереди."

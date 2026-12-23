@@ -1,0 +1,175 @@
+# Вывод терминала записан в Linux. Команды проверены в отдельной папке.
+
+id = "s1-01-tools"
+season = 1
+number = 1
+title = "Rust на твоём компьютере"
+idea = "Команды `rustc --version` и `cargo --version` показывают, какие версии инструментов доступны в терминале."
+status = "draft"
+
+[[source]]
+title = "The Rust Programming Language, глава 1.1 «Installation» (на английском)"
+url = "https://doc.rust-lang.org/book/ch01-01-installation.html"
+
+[[source]]
+title = "The Rust Programming Language, глава 1.2 «Hello, World!» (на английском)"
+url = "https://doc.rust-lang.org/book/ch01-02-hello-world.html"
+
+[[source]]
+title = "The Rust Programming Language, глава 1.3 «Hello, Cargo!» (на английском)"
+url = "https://doc.rust-lang.org/book/ch01-03-hello-cargo.html"
+
+[[screen]]
+kind = "hook"
+title = "А у меня уже есть Rust?"
+text = '''
+Я нашёл на столе записку «Установить Rust». Давай сначала проверим, нужно ли это делать.
+
+Если ты с телефона, можешь пройти урок здесь. Команды попробуешь позже на компьютере.
+'''
+mood = "thinking"
+
+[[screen]]
+kind = "explain"
+title = "Познакомимся с инструментами"
+text = '''
+Компилятор `rustc` ты уже встречал. А **проект** (project) — это программа вместе с файлами, которые нужны для работы над ней.
+
+**Cargo** помогает создавать и собирать проекты. А **rustup** устанавливает Rust и управляет его версиями.
+'''
+
+[[screen]]
+kind = "explain"
+title = "Два коротких вопроса"
+text = "Открой терминал на ПК. Введи `rustc --version` и нажми Enter. Затем точно так же выполни `cargo --version`. Перед словом `version` стоят два дефиса."
+terminal = '''
+$ rustc --version
+rustc 1.100.1 (20ddd0171 2026-11-25)
+$ cargo --version
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+'''
+note = "Знак `$` показывает начало команды. Его вводить не нужно. Номера у тебя могут отличаться. Если обе команды показали версии, переходи к пробному запуску."
+
+[[screen]]
+kind = "explain"
+title = "Если команды не нашлись"
+text = "После свежей установки открой новое окно терминала и повтори проверку. Если Rust ещё не установлен, на ПК открой в браузере `www.rust-lang.org/tools/install`. Для скачивания нужен интернет."
+
+[[screen]]
+kind = "explain"
+title = "Установка в Linux"
+text = "На странице установки найди команду для Linux. Она скачивает и запускает установщик `rustup`. Прочитай, что предлагает установщик, и выбери стандартную установку. После неё открой новый терминал и проверь обе версии."
+note = "Для сборки нужен ещё **компоновщик** (linker). Он соединяет части программы в один файл. При ошибке о недостающем компоновщике посмотри инструкцию своего дистрибутива по установке GCC или Clang."
+
+[[screen]]
+kind = "explain"
+title = "Установка в Windows"
+text = "На странице установки скачай и открой установщик `rustup-init.exe`. Если он предложит установить инструменты Visual Studio от Microsoft, пройди и этот шаг. Они дают компоновщик и нужные для сборки файлы."
+note = "После установки открой PowerShell и введи обе команды проверки."
+
+[[screen]]
+kind = "explain"
+title = "Проверим сборку"
+text = "Номера версий мы увидели. А получится ли собрать программу? На ПК после урока открой «Лабораторию Rust», выбери «Чистый лист» и попробуй запустить этот код."
+code = '''
+fn main() {
+    println!("Инструменты на месте!");
+}
+'''
+output = "Инструменты на месте!"
+
+[[screen]]
+kind = "rubric"
+rubric = "questions"
+title = "Вопросы новичка"
+
+[[screen.say]]
+who = "novice"
+text = "У меня другие цифры после rustc. Всё пропало?"
+
+[[screen.say]]
+who = "rusty"
+text = "Мой пример показывает версию на одном компьютере. У тебя может быть установлена другая версия."
+
+[[screen.say]]
+who = "novice"
+text = "Мне вводить номер вслед за командой?"
+
+[[screen.say]]
+who = "rusty"
+text = "Только саму команду. Номер появится в ответе."
+
+[[screen]]
+kind = "fill"
+commands = true
+question = "Проверь версию компилятора."
+code = "___ --version"
+options = ["rustc", "cargo", "main"]
+answer = "rustc"
+hint = "Компилятор превращает текст в программу."
+explain = "Версию компилятора показывает `rustc --version`."
+
+[[screen]]
+kind = "choice"
+question = "Какой инструмент помогает создать проект?"
+explain = "Cargo умеет создавать проекты и управлять их сборкой."
+
+[[screen.option]]
+text = "Cargo"
+correct = true
+
+[[screen.option]]
+text = "rustup"
+why = "Он управляет версиями Rust."
+
+[[screen.option]]
+text = "Терминал"
+why = "В нём ты вводишь команду. Нужен инструмент, которому ты её адресовал."
+
+[[screen]]
+kind = "fill"
+commands = true
+question = "Как узнать версию Cargo?"
+code = "cargo ___"
+options = ["--version", "main.rs", "println!"]
+answer = "--version"
+hint = "Перед словом о версии стоят два дефиса."
+explain = "Команда целиком — `cargo --version`."
+
+[[screen]]
+kind = "choice"
+question = "Что набрать, если в примере написано `$ rustc --version`?"
+explain = "Знак `$` отмечает начало команды."
+
+[[screen.option]]
+text = "rustc --version"
+correct = true
+
+[[screen.option]]
+text = "$ rustc --version"
+why = "Убери знак приглашения терминала."
+
+[[screen.option]]
+text = "rustc 1.100.1"
+why = "Номер появится в ответе."
+
+[[screen]]
+kind = "choice"
+question = "Обе команды показали версии. Как убедиться, что маленькую программу получается и собрать, и запустить?"
+explain = "Если увидишь текст из программы, значит, она собралась и запустилась."
+
+[[screen.option]]
+text = "Запустить пример в лаборатории на ПК"
+correct = true
+
+[[screen.option]]
+text = "Ещё раз узнать версию Cargo"
+why = "Номер версии ничего не напечатает от имени твоей программы."
+
+[[screen.option]]
+text = "Закрыть терминал"
+why = "Закрытие окна не запускает программу."
+
+[[screen]]
+kind = "summary"
+fact = "После установки через rustup документацию можно открыть командой `rustup doc` даже без интернета."

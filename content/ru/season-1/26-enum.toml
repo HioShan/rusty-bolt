@@ -1,0 +1,205 @@
+id = "s1-26-enum"
+season = 1
+number = 26
+title = "Статус заказа"
+idea = "Перечисление задаёт варианты одного типа. Значение представляет один из них."
+status = "draft"
+
+[[source]]
+title = "The Rust Programming Language · 6.1 Defining an Enum"
+url = "https://doc.rust-lang.org/book/ch06-01-defining-an-enum.html"
+
+[[screen]]
+kind = "hook"
+title = "Статус заказа"
+text = "Если товар есть, отправим заказ. Иначе заказ подождёт. Как вернуть из функции один из двух статусов?"
+mood = "thinking"
+
+[[screen]]
+kind = "explain"
+title = "Список вариантов"
+text = "**Перечисление** (enum) `Stage` задаёт два **варианта** (variants). В `Stage::Sent` слева стоит тип, справа вариант. При положительном остатке функция печатает 1 и возвращает статус отправки."
+code = '''
+enum Stage { Waiting, Sent }
+
+fn stage(count: i32) -> Stage {
+    if count > 0 {
+        println!("1");
+        Stage::Sent
+    } else {
+        println!("0");
+        Stage::Waiting
+    }
+}
+
+fn main() {
+    stage(3);
+}
+'''
+output = "1"
+note = "Перечисление задаёт варианты одного типа. Значение представляет один из них."
+
+[[screen]]
+kind = "explain"
+title = "Заказ ждёт"
+text = "При нуле функция печатает 0 и возвращает `Stage::Waiting`. Обе ветки дают Stage. В main мы пока только вызываем функцию, поэтому на экране видим число из println!."
+code = '''
+enum Stage { Waiting, Sent }
+
+fn stage(count: i32) -> Stage {
+    if count > 0 {
+        println!("1");
+        Stage::Sent
+    } else {
+        println!("0");
+        Stage::Waiting
+    }
+}
+
+fn main() {
+    stage(0);
+}
+'''
+output = "0"
+note = "Сравни вывод с первым запуском."
+
+[[screen]]
+kind = "choice"
+question = "Какой тип у Stage::Sent?"
+explain = "Sent — вариант перечисления Stage."
+
+[[screen.option]]
+text = "Stage"
+correct = true
+
+[[screen.option]]
+text = "Sent"
+why = "Sent — вариант перечисления Stage."
+
+[[screen]]
+kind = "fill"
+question = "Объяви перечисление."
+code = '''
+___ Stage { Waiting, Sent }
+
+fn stage(count: i32) -> Stage {
+    if count > 0 {
+        println!("1");
+        Stage::Sent
+    } else {
+        println!("0");
+        Stage::Waiting
+    }
+}
+
+fn main() {
+    stage(3);
+}
+'''
+options = ["enum", "fn", "let"]
+answer = "enum"
+output = "1"
+hint = "Ключевое слово enum открывает список вариантов."
+explain = "Ключевое слово enum открывает список вариантов."
+
+[[screen]]
+kind = "choice"
+question = "Что напечатает программа?"
+code = '''
+enum Stage { Waiting, Sent }
+
+fn stage(count: i32) -> Stage {
+    if count > 0 {
+        println!("1");
+        Stage::Sent
+    } else {
+        println!("0");
+        Stage::Waiting
+    }
+}
+
+fn main() {
+    stage(1);
+}
+'''
+output = "1"
+explain = "Единица больше нуля. Сработает ветка отправки."
+
+[[screen.option]]
+text = "0"
+why = "Единица больше нуля. Сработает ветка отправки."
+
+[[screen.option]]
+text = "1"
+correct = true
+
+[[screen]]
+kind = "fill"
+question = "Укажи путь к варианту Waiting."
+code = '''
+enum Stage { Waiting, Sent }
+
+fn stage(count: i32) -> Stage {
+    if count > 0 {
+        println!("1");
+        Stage::Sent
+    } else {
+        println!("0");
+        Stage___Waiting
+    }
+}
+
+fn main() {
+    stage(0);
+}
+'''
+options = ["::", ".", ":"]
+answer = "::"
+output = "0"
+hint = "Тип и вариант разделяют два двоеточия."
+explain = "Тип и вариант разделяют два двоеточия."
+
+[[screen]]
+kind = "write"
+question = "Отправляй заказ, только если count больше 3."
+start = '''
+enum Stage { Waiting, Sent }
+
+fn stage(count: i32) -> Stage {
+    if count > 0 {
+        println!("1");
+        Stage::Sent
+    } else {
+        println!("0");
+        Stage::Waiting
+    }
+}
+
+fn main() {
+    stage(3);
+}
+'''
+answer = '''
+enum Stage { Waiting, Sent }
+
+fn stage(count: i32) -> Stage {
+    if count > 3 {
+        println!("1");
+        Stage::Sent
+    } else {
+        println!("0");
+        Stage::Waiting
+    }
+}
+
+fn main() {
+    stage(3);
+}
+'''
+output = "0"
+hint = "Измени порог после знака >."
+explain = "Трёх деталей теперь мало."
+
+[[screen]]
+kind = "summary"
+fact = "Одно значение Stage не может быть сразу в двух статусах."

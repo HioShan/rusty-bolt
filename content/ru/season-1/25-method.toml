@@ -1,0 +1,191 @@
+id = "s1-25-method"
+season = 1
+number = 25
+title = "Метод для ящика"
+idea = "Метод вызывают через точку. Параметр `&self` позволяет читать поля экземпляра по ссылке."
+status = "draft"
+
+[[source]]
+title = "The Rust Programming Language · 5.3 Methods"
+url = "https://doc.rust-lang.org/book/ch05-03-method-syntax.html"
+
+[[screen]]
+kind = "hook"
+title = "Метод для ящика"
+text = "Сколько деталей в двух одинаковых ящиках? Пусть ящик сам умеет отвечать."
+mood = "thinking"
+
+[[screen]]
+kind = "explain"
+title = "Кому принадлежит функция?"
+text = "В блоке `impl Bin` описываем поведение ящика. Функция с первым параметром `&self` здесь называется **методом** (method). Внутри `self.count` — количество деталей в этом ящике."
+code = '''
+struct Bin { count: i32 }
+
+impl Bin {
+    fn double(&self) -> i32 {
+        self.count * 2
+    }
+}
+
+fn main() {
+    let bin = Bin { count: 6 };
+    let n = bin.double();
+    println!("{n}");
+}
+'''
+output = "12"
+note = "Метод вызывают через точку. Параметр `&self` позволяет читать поля экземпляра по ссылке."
+
+[[screen]]
+kind = "explain"
+title = "Ящик ещё доступен"
+text = "При вызове `bin.double()` Rust сам передаёт ссылку на bin. Затем можно прочитать bin.count ещё раз. Получится три порции."
+code = '''
+struct Bin { count: i32 }
+
+impl Bin {
+    fn double(&self) -> i32 {
+        self.count * 2
+    }
+}
+
+fn main() {
+    let bin = Bin { count: 6 };
+    let n = bin.double() + bin.count;
+    println!("{n}");
+}
+'''
+output = "18"
+note = "Сравни вывод с первым запуском."
+
+[[screen]]
+kind = "choice"
+question = "Что обозначает self внутри double?"
+explain = "Метод вызван для конкретного экземпляра bin."
+
+[[screen.option]]
+text = "Этот ящик"
+correct = true
+
+[[screen.option]]
+text = "Все ящики"
+why = "Метод вызван для конкретного экземпляра bin."
+
+[[screen]]
+kind = "fill"
+question = "Начни блок с методами Bin."
+code = '''
+struct Bin { count: i32 }
+
+___ Bin {
+    fn double(&self) -> i32 {
+        self.count * 2
+    }
+}
+
+fn main() {
+    let bin = Bin { count: 6 };
+    let n = bin.double();
+    println!("{n}");
+}
+'''
+options = ["impl", "let", "fn"]
+answer = "impl"
+output = "12"
+hint = "Перед именем типа в таком блоке пишут impl."
+explain = "Перед именем типа в таком блоке пишут impl."
+
+[[screen]]
+kind = "choice"
+question = "Что напечатает программа?"
+code = '''
+struct Bin { count: i32 }
+
+impl Bin {
+    fn double(&self) -> i32 {
+        self.count * 2
+    }
+}
+
+fn main() {
+    let bin = Bin { count: 4 };
+    let n = bin.double();
+    println!("{n}");
+}
+'''
+output = "8"
+explain = "Метод удваивает 4."
+
+[[screen.option]]
+text = "4"
+why = "Метод удваивает 4."
+
+[[screen.option]]
+text = "8"
+correct = true
+
+[[screen]]
+kind = "fill"
+question = "Прочитай поле внутри метода."
+code = '''
+struct Bin { count: i32 }
+
+impl Bin {
+    fn double(&self) -> i32 {
+        ___.count * 2
+    }
+}
+
+fn main() {
+    let bin = Bin { count: 6 };
+    let n = bin.double() + bin.count;
+    println!("{n}");
+}
+'''
+options = ["self", "bin", "Bin"]
+answer = "self"
+output = "18"
+hint = "Экземпляр внутри метода обозначен self."
+explain = "Экземпляр внутри метода обозначен self."
+
+[[screen]]
+kind = "write"
+question = "Положи 9 деталей в bin. Сохрани метод."
+start = '''
+struct Bin { count: i32 }
+
+impl Bin {
+    fn double(&self) -> i32 {
+        self.count * 2
+    }
+}
+
+fn main() {
+    let bin = Bin { count: 6 };
+    let n = bin.double();
+    println!("{n}");
+}
+'''
+answer = '''
+struct Bin { count: i32 }
+
+impl Bin {
+    fn double(&self) -> i32 {
+        self.count * 2
+    }
+}
+
+fn main() {
+    let bin = Bin { count: 9 };
+    let n = bin.double();
+    println!("{n}");
+}
+'''
+output = "18"
+hint = "Измени число при создании ящика."
+explain = "Два ящика дают 18 деталей."
+
+[[screen]]
+kind = "summary"
+fact = "Вызовов два, а ящик по-прежнему один."
